@@ -1,5 +1,10 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navbar from '../../components/layout/Navbar';
+import CommandPalette from '../../components/layout/CommandPalette';
+import HeroSection from '../../components/hero/HeroSection.astro';
+import type { PaletteItem } from '../../components/layout/types';
 import {
   defaultLang,
   getAlternateLang,
@@ -10,6 +15,7 @@ import {
   type Lang,
 } from '../../i18n/config';
 import { ui } from '../../i18n/ui';
+import profile, { contacts } from '../../data/profile';
 
 export function getStaticPaths() {
   return languages.map((lang) => ({ params: { lang } }));
@@ -21,17 +27,175 @@ const dir = getDirection(lang);
 const alternateLang = getAlternateLang(lang);
 const switchHref = getLocalizedPath(alternateLang);
 
-const colorTokens = [
-  '--bg-primary',
-  '--bg-surface',
-  '--bg-elevated',
-  '--border-subtle',
-  '--border-strong',
-  '--text-primary',
-  '--text-secondary',
-  '--accent-primary',
-  '--accent-metric',
-] as const;
+const [projectEntries, datasetEntries, blogEntries] = await Promise.all([
+  getCollection('projects', (entry) => entry.data.lang === lang),
+  getCollection('datasets', (entry) => entry.data.lang === lang),
+  getCollection('blog', (entry) => entry.data.lang === lang && !entry.data.draft),
+]);
+
+const projects = [...projectEntries].sort((a, b) => a.data.order - b.data.order);
+const datasets = [...datasetEntries].sort((a, b) => a.data.order - b.data.order);
+const posts = [...blogEntries].sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+// Section and collection entries target home anchors until detail routes exist (Phases 4–5).
+const sectionItems: PaletteItem[] = [
+  {
+    id: 'section-about',
+    group: 'sections',
+    title: t.nav.about,
+    subtitle: t.palette.sectionSubtitles.about,
+    href: '#about',
+    icon: 'section',
+    keywords: 'about bio profile cv resume biography درباره بیوگرافی رزومه',
+  },
+  {
+    id: 'section-experience',
+    group: 'sections',
+    title: t.nav.experience,
+    subtitle: t.palette.sectionSubtitles.experience,
+    href: '#experience',
+    icon: 'section',
+    keywords: 'experience career work timeline irandoc quera تجربه کار حرفه‌ای سابقه',
+  },
+  {
+    id: 'section-projects',
+    group: 'sections',
+    title: t.nav.projects,
+    subtitle: t.palette.sectionSubtitles.projects,
+    href: '#projects',
+    icon: 'section',
+    keywords: 'projects portfolio case studies پروژه‌ها نمونه‌کار',
+  },
+  {
+    id: 'section-datasets',
+    group: 'sections',
+    title: t.nav.datasets,
+    subtitle: t.palette.sectionSubtitles.datasets,
+    href: '#datasets',
+    icon: 'section',
+    keywords: 'datasets models open source hugging face مجموعه‌داده مدل متن‌باز',
+  },
+  {
+    id: 'section-blog',
+    group: 'sections',
+    title: t.nav.blog,
+    subtitle: t.palette.sectionSubtitles.blog,
+    href: '#blog',
+    icon: 'section',
+    keywords: 'blog articles writing posts بلاگ مقالات نوشته‌ها',
+  },
+  {
+    id: 'section-contact',
+    group: 'sections',
+    title: t.nav.contact,
+    subtitle: t.palette.sectionSubtitles.contact,
+    href: '#contact',
+    icon: 'section',
+    keywords: 'contact email telegram phone تماس ایمیل تلگرام تلفن',
+  },
+];
+
+const actionItems: PaletteItem[] = [
+  {
+    id: 'action-toggle-theme',
+    group: 'actions',
+    title: t.palette.actions.toggleTheme,
+    subtitle: t.palette.actionDetails.theme,
+    action: 'toggle-theme',
+    icon: 'theme',
+    keywords: 'theme dark light appearance mode ظاهر پوسته تیره روشن',
+  },
+  {
+    id: 'action-switch-language',
+    group: 'actions',
+    title: t.palette.actions.switchLanguage,
+    subtitle: alternateLang === 'fa' ? 'فارسی' : 'English',
+    action: 'switch-language',
+    icon: 'language',
+    href: switchHref,
+    keywords: `language english persian fa en ${alternateLang} زبان فارسی انگلیسی`,
+  },
+  {
+    id: 'action-copy-email',
+    group: 'actions',
+    title: t.palette.actions.copyEmail,
+    subtitle: t.palette.actionDetails.email,
+    action: 'copy-email',
+    icon: 'email',
+    keywords: 'email mail copy contact clipboard ایمیل رایانامه کپی تماس',
+  },
+  {
+    id: 'action-github',
+    group: 'actions',
+    title: t.palette.actions.openGithub,
+    subtitle: t.palette.actionDetails.github,
+    action: 'external',
+    icon: 'github',
+    href: contacts.github,
+    keywords: 'github git code profile گیت هاب',
+  },
+  {
+    id: 'action-huggingface',
+    group: 'actions',
+    title: t.palette.actions.openHuggingface,
+    subtitle: t.palette.actionDetails.huggingface,
+    action: 'external',
+    icon: 'huggingface',
+    href: contacts.huggingface,
+    keywords: 'hugging face hf models datasets هاگینگ فیس مدل',
+  },
+  {
+    id: 'action-linkedin',
+    group: 'actions',
+    title: t.palette.actions.openLinkedin,
+    subtitle: t.palette.actionDetails.linkedin,
+    action: 'external',
+    icon: 'linkedin',
+    href: contacts.linkedin,
+    keywords: 'linkedin network career لینکدین',
+  },
+];
+
+const projectItems: PaletteItem[] = projects.map((entry) => ({
+  id: `project-${entry.data.slugKey}`,
+  group: 'projects',
+  title: entry.data.title,
+  subtitle: entry.data.tagline,
+  meta: `${t.palette.categories[entry.data.category]} · ${entry.data.year}`,
+  href: '#projects',
+  icon: 'project',
+  keywords: `${entry.data.slugKey} ${entry.data.category} ${entry.data.year} ${entry.data.stack.join(' ')} project پروژه`,
+}));
+
+const datasetItems: PaletteItem[] = datasets.map((entry) => ({
+  id: `dataset-${entry.data.slugKey}`,
+  group: 'datasets',
+  title: entry.data.title,
+  subtitle: entry.data.summary,
+  meta: `${t.palette.kinds[entry.data.type]} · ${entry.data.year}`,
+  href: '#datasets',
+  icon: entry.data.type === 'model' ? 'model' : 'dataset',
+  keywords: `${entry.data.slugKey} ${entry.data.type} ${entry.data.task} ${entry.data.format} ${entry.data.tags.join(' ')} dataset model مجموعه‌داده مدل`,
+}));
+
+const blogItems: PaletteItem[] = posts.map((entry) => ({
+  id: `blog-${entry.data.slugKey}`,
+  group: 'blog',
+  title: entry.data.title,
+  subtitle: entry.data.description,
+  meta: entry.data.readingTime,
+  href: '#blog',
+  icon: 'blog',
+  keywords: `${entry.data.slugKey} ${entry.data.tags.join(' ')} ${entry.data.readingTime} blog post article بلاگ مقاله`,
+}));
+
+const paletteItems: PaletteItem[] = [
+  ...sectionItems,
+  ...actionItems,
+  ...projectItems,
+  ...datasetItems,
+  ...blogItems,
+];
 ---
 
 <BaseLayout
@@ -40,318 +204,25 @@ const colorTokens = [
   description={t.meta.description}
   canonicalPath={getLocalizedPath(lang)}
 >
-  <main class="relative isolate grid min-h-dvh place-items-center overflow-hidden px-4 py-10 sm:px-6 sm:py-14">
-    <div class="sandbox-grid" aria-hidden="true"></div>
-
-    <section
-      class="relative w-full max-w-5xl overflow-hidden rounded-[3px] border border-border-strong bg-bg-surface"
-      aria-labelledby="sandbox-title"
-    >
-      <header
-        class="flex flex-col gap-6 border-b border-border-subtle px-5 py-6 sm:px-8 sm:py-8 lg:flex-row lg:items-start lg:justify-between"
-      >
-        <div class="max-w-xl">
-          <p class="flex items-center gap-2 font-mono text-xs text-accent-primary">
-            <span class="status-dot" aria-hidden="true"></span>
-            {t.sandbox.badge}
-          </p>
-          <h1
-            id="sandbox-title"
-            class="mt-4 text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl"
-          >
-            {t.sandbox.heading}
-          </h1>
-          <p class="mt-3 text-sm leading-relaxed text-text-secondary sm:text-[15px]">
-            {t.sandbox.intro}
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="theme-toggle"
-            class="control-button"
-            aria-label={t.theme.toggle}
-            data-label-to-light={t.theme.switchToLight}
-            data-label-to-dark={t.theme.switchToDark}
-          >
-            <svg
-              class="icon icon-sun"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
-            </svg>
-            <svg
-              class="icon icon-moon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"></path>
-            </svg>
-            <span data-theme-label>{t.theme.switchToLight}</span>
-          </button>
-
-          <a
-            href={switchHref}
-            hreflang={alternateLang}
-            lang={alternateLang}
-            data-lang-link={alternateLang}
-            class="control-button"
-            aria-label={t.language.switchLabel}
-          >
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M3 12h18"></path>
-              <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18Z"></path>
-            </svg>
-            <span>{t.language.switchTo}</span>
-          </a>
-        </div>
-      </header>
-
-      <div class="grid lg:grid-cols-[1.15fr_0.85fr]">
-        <section
-          class="border-b border-border-subtle px-5 py-7 sm:px-8 lg:border-b-0 lg:border-e"
-          aria-labelledby="typography-heading"
-        >
-          <h2
-            id="typography-heading"
-            class="font-mono text-xs font-medium text-text-secondary"
-          >
-            {t.sandbox.typographyLabel}
-          </h2>
-
-          <div class="mt-6 space-y-6">
-            <div class="specimen">
-              <p class="specimen-label">Plus Jakarta Sans</p>
-              <p class="font-sans text-2xl font-semibold tracking-tight text-text-primary">
-                {t.sandbox.englishSample}
-              </p>
-            </div>
-
-            <div class="specimen" lang="fa" dir="rtl">
-              <p class="specimen-label" dir="ltr">Vazirmatn</p>
-              <p class="font-persian text-2xl font-semibold leading-[1.5] text-text-primary">
-                {t.sandbox.persianSample}
-              </p>
-            </div>
-
-            <div class="specimen">
-              <p class="specimen-label">JetBrains Mono</p>
-              <p class="font-mono text-sm leading-relaxed text-text-primary sm:text-[15px]" dir="ltr">
-                {t.sandbox.monoSample}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section class="px-5 py-7 sm:px-8" aria-labelledby="palette-heading">
-          <h2
-            id="palette-heading"
-            class="font-mono text-xs font-medium text-text-secondary"
-          >
-            {t.sandbox.paletteLabel}
-          </h2>
-
-          <ul class="mt-6 grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {
-              colorTokens.map((token) => (
-                <li class="flex items-center gap-3">
-                  <span class="swatch-chip" aria-hidden="true">
-                    <span style={`background: var(${token})`}></span>
-                  </span>
-                  <code class="font-mono text-[11px] text-text-secondary" dir="ltr">
-                    {token}
-                  </code>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-      </div>
-
-      <footer
-        class="flex flex-col gap-2 border-t border-border-subtle px-5 py-4 font-mono text-[11px] text-text-secondary sm:flex-row sm:items-center sm:justify-between sm:px-8"
-      >
-        <p class="font-sans text-xs">{t.sandbox.directionNote}</p>
-        <p dir="ltr" class="whitespace-nowrap">
-          lang="{lang}" dir="{dir}" theme="<span data-theme-status>dark</span>"
-        </p>
-      </footer>
-    </section>
+  <Navbar
+    client:load
+    lang={lang}
+    dir={dir}
+    alternateLang={alternateLang}
+    switchHref={switchHref}
+    brandName={profile.name[lang]}
+    copy={t}
+  />
+  <CommandPalette
+    client:load
+    lang={lang}
+    dir={dir}
+    items={paletteItems}
+    labels={t.palette}
+    switchHref={switchHref}
+    email={contacts.email}
+  />
+  <main class="relative">
+    <HeroSection lang={lang} />
   </main>
 </BaseLayout>
-
-<script>
-  const root = document.documentElement;
-  const themeToggle = document.getElementById('theme-toggle');
-  const themeLabel = document.querySelector<HTMLElement>('[data-theme-label]');
-  const themeStatus = document.querySelector<HTMLElement>('[data-theme-status]');
-
-  const syncThemeUI = () => {
-    const isDark = root.classList.contains('dark');
-    if (themeToggle) {
-      const nextLabel = isDark
-        ? themeToggle.dataset.labelToLight
-        : themeToggle.dataset.labelToDark;
-      if (themeLabel && nextLabel) {
-        themeLabel.textContent = nextLabel;
-      }
-      themeToggle.setAttribute('aria-pressed', String(!isDark));
-    }
-    if (themeStatus) {
-      themeStatus.textContent = isDark ? 'dark' : 'light';
-    }
-  };
-
-  if (themeToggle) {
-    syncThemeUI();
-    themeToggle.addEventListener('click', () => {
-      const nextTheme = root.classList.contains('dark') ? 'light' : 'dark';
-      root.classList.remove('dark', 'light');
-      root.classList.add(nextTheme);
-      root.style.colorScheme = nextTheme;
-      try {
-        localStorage.setItem('theme', nextTheme);
-      } catch {
-        // Storage can be unavailable (e.g. private mode); theme still applies for this page.
-      }
-      syncThemeUI();
-    });
-  }
-
-  document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((link) => {
-    link.addEventListener('click', () => {
-      const targetLang = link.dataset.langLink;
-      if (!targetLang) return;
-      try {
-        localStorage.setItem('lang', targetLang);
-      } catch {
-        // Ignore storage errors; navigation still works.
-      }
-    });
-  });
-</script>
-
-<style>
-  .sandbox-grid {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image:
-      linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, black 25%, transparent 78%);
-    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, black 25%, transparent 78%);
-    pointer-events: none;
-  }
-
-  section {
-    box-shadow: 0 28px 80px -40px rgba(0, 0, 0, 0.45);
-  }
-
-  .status-dot {
-    width: 6px;
-    height: 6px;
-    flex: none;
-    border-radius: 999px;
-    background-color: var(--accent-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 18%, transparent);
-  }
-
-  .control-button {
-    display: inline-flex;
-    min-height: 38px;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.85rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 2px;
-    background-color: transparent;
-    color: var(--text-primary);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1;
-    cursor: pointer;
-    transition:
-      background-color 160ms ease,
-      border-color 160ms ease,
-      color 160ms ease;
-  }
-
-  .control-button:hover {
-    border-color: var(--accent-primary);
-    background-color: var(--bg-elevated);
-  }
-
-  .control-button:active {
-    transform: translateY(0.5px);
-  }
-
-  .icon {
-    width: 15px;
-    height: 15px;
-    flex: none;
-  }
-
-  :global(html.dark) .icon-moon {
-    display: none;
-  }
-
-  :global(html.light) .icon-sun {
-    display: none;
-  }
-
-  .specimen {
-    padding-inline-start: 1rem;
-    border-inline-start: 1px solid var(--border-subtle);
-  }
-
-  .specimen-label {
-    margin-bottom: 0.4rem;
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
-    color: var(--text-secondary);
-  }
-
-  .swatch-chip {
-    display: inline-flex;
-    width: 26px;
-    height: 26px;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border: 1px solid var(--border-strong);
-    border-radius: 2px;
-    background-color: var(--bg-elevated);
-  }
-
-  .swatch-chip > span {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-</style>

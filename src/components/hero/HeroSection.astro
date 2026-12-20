@@ -1,0 +1,153 @@
+---
+import profile, { contacts } from '../../data/profile';
+import { ui } from '../../i18n/ui';
+import { getDirection, type Lang } from '../../i18n/config';
+import InteractiveFlowStage from './InteractiveFlowStage';
+import KpiStrip from '../home/KpiStrip.astro';
+import { GITHUB_PATH, LINKEDIN_PATH } from '../icons/brandPaths';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const dir = getDirection(lang);
+const iconLinkClass =
+  'inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-bg-surface/45 text-text-secondary backdrop-blur-md transition-[color,border-color,background-color,transform] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:bg-bg-surface/75 hover:text-text-primary';
+---
+
+<section id="top" class="relative isolate flex min-h-[92vh] flex-col overflow-hidden pt-28 sm:pt-32">
+  <InteractiveFlowStage client:load dir={dir} labels={t.hero.stage} />
+
+  <div class="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 sm:px-8 lg:px-10">
+    <div class="grid flex-1 items-center gap-10 py-10 sm:py-12 lg:grid-cols-12 lg:gap-8 lg:py-14">
+      <div class="pointer-events-auto lg:col-span-7">
+        <div class="inline-flex max-w-full items-start gap-2.5 rounded-2xl border border-border-subtle bg-bg-surface/55 px-3.5 py-2 text-[12.5px] font-medium leading-snug text-text-primary backdrop-blur-md sm:items-center sm:rounded-full sm:text-[13px]">
+          <span class="relative mt-1 flex h-2 w-2 shrink-0 sm:mt-0" aria-hidden="true">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-primary opacity-50"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-accent-primary shadow-[0_0_10px_var(--accent-primary)]"></span>
+          </span>
+          <span>{t.hero.eyebrow}</span>
+        </div>
+
+        <h1 class="hero-headline mt-6 text-text-primary">{profile.name[lang]}</h1>
+
+        <p class="mt-4 max-w-2xl text-pretty text-lg font-medium text-text-primary/85 sm:text-xl lg:text-[22px]">
+          {t.hero.role}
+        </p>
+
+        <p class="mt-4 max-w-[60ch] text-pretty text-[15px] leading-relaxed text-text-secondary sm:text-base lg:text-[17px]">
+          {t.hero.pitch}
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="#projects"
+            class="group inline-flex h-11 items-center gap-2 rounded-xl bg-accent-primary px-5 text-sm font-semibold text-white shadow-lg shadow-accent-primary/25 transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-accent-primary/35 active:translate-y-0 dark:text-[#041018]"
+          >
+            {t.hero.ctaProjects}
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5">
+              <path
+                d="M10 4v12m0 0-4.5-4.5M10 16l4.5-4.5"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+            </svg>
+          </a>
+          <a
+            href="#datasets"
+            class="inline-flex h-11 items-center gap-2 rounded-xl border border-border-strong bg-bg-surface/50 px-5 text-sm font-semibold text-text-primary backdrop-blur-md transition-colors duration-200 hover:border-accent-primary/50 hover:bg-bg-surface/80"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 text-accent-primary">
+              <ellipse cx="10" cy="5.25" rx="5.5" ry="2.25" stroke="currentColor" stroke-width="1.5"></ellipse>
+              <path
+                d="M4.5 5.25v4.75c0 1.24 2.46 2.25 5.5 2.25s5.5-1.01 5.5-2.25V5.25M4.5 10v4.75c0 1.24 2.46 2.25 5.5 2.25s5.5-1.01 5.5-2.25V10"
+                stroke="currentColor"
+                stroke-width="1.5"></path>
+            </svg>
+            {t.hero.ctaDatasets}
+          </a>
+        </div>
+
+        <div class="mt-8 flex items-center gap-2.5">
+          <span class="sr-only">{t.hero.linksLabel}</span>
+          <a
+            href={contacts.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.hero.links.github}
+            title={t.hero.links.github}
+            class={iconLinkClass}
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-[17px] w-[17px]">
+              <path d={GITHUB_PATH}></path>
+            </svg>
+          </a>
+          <a
+            href={contacts.huggingface}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.hero.links.huggingface}
+            title={t.hero.links.huggingface}
+            class={iconLinkClass}
+          >
+            <span dir="ltr" class="font-mono text-[11px] font-bold leading-none" aria-hidden="true">HF</span>
+          </a>
+          <a
+            href={contacts.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.hero.links.linkedin}
+            title={t.hero.links.linkedin}
+            class={iconLinkClass}
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-[17px] w-[17px]">
+              <path d={LINKEDIN_PATH}></path>
+            </svg>
+          </a>
+          <span class="mx-1 h-7 w-px bg-border-strong" aria-hidden="true"></span>
+          <a
+            href={contacts.cvUrl}
+            download
+            aria-label={t.hero.links.cv}
+            title={t.hero.links.cv}
+            class={iconLinkClass}
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4">
+              <path
+                d="M10 3.5v9m0 0-3.2-3.1M10 12.5l3.2-3.1M4.5 15.5h11"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="hidden lg:col-span-5 lg:block" aria-hidden="true"></div>
+    </div>
+
+    <div class="pointer-events-auto pb-6 sm:pb-8">
+      <KpiStrip lang={lang} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-headline {
+    font-size: clamp(2.75rem, 6.4vw, 5.4rem);
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  :global(html[dir='rtl']) .hero-headline {
+    font-size: clamp(2.6rem, 6.2vw, 5.25rem);
+    line-height: 1.16;
+    letter-spacing: 0;
+  }
+</style>

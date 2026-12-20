@@ -49,14 +49,11 @@ export interface EducationItem {
 export interface ContactLinks {
   email: string;
   phone: string;
+  phoneHref: string;
   cvUrl: string;
-  /** TODO_USER_LINK: replace with the exact GitHub profile URL. */
   github: string;
-  /** TODO_USER_LINK: replace with the exact LinkedIn profile URL. */
   linkedin: string;
-  /** TODO_USER_LINK: replace with the exact Hugging Face profile URL. */
   huggingface: string;
-  /** TODO_USER_LINK: replace with the exact Telegram profile URL. */
   telegram: string;
 }
 
@@ -75,15 +72,12 @@ export interface ProfileData {
 export const contacts: ContactLinks = {
   email: 'mostafamohammadi2100@gmail.com',
   phone: '+98 915 544 8078',
+  phoneHref: 'tel:+989155448078',
   cvUrl: '/resume/Mostafa_Mohammadi_CV.pdf',
-  // TODO_USER_LINK: replace with the exact GitHub profile URL.
-  github: 'TODO_USER_LINK',
-  // TODO_USER_LINK: replace with the exact LinkedIn profile URL.
-  linkedin: 'TODO_USER_LINK',
-  // TODO_USER_LINK: replace with the exact Hugging Face profile URL.
-  huggingface: 'TODO_USER_LINK',
-  // TODO_USER_LINK: replace with the exact Telegram profile URL.
-  telegram: 'TODO_USER_LINK',
+  github: 'https://github.com/mostafamhmdi',
+  linkedin: 'https://www.linkedin.com/in/mostafa-mohammadii/',
+  huggingface: 'https://huggingface.co/mostafamhmdi',
+  telegram: 'https://t.me/Mostafa_mhammadi',
 };
 
 export const profile: ProfileData = {

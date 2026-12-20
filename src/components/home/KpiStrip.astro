@@ -1,0 +1,30 @@
+---
+import profile from '../../data/profile';
+import { ui } from '../../i18n/ui';
+import type { Lang } from '../../i18n/config';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<div class="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4" aria-label={t.hero.kpisLabel}>
+  {
+    profile.kpis.map((kpi) => (
+      <article class="group relative overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface/55 p-4 backdrop-blur-md transition-[border-color,background-color,transform] duration-300 hover:-translate-y-0.5 hover:border-accent-primary/45 hover:bg-bg-surface/75 sm:p-5">
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-primary/0 to-transparent transition-colors duration-300 group-hover:via-accent-primary/70"
+        />
+        <p class="font-mono text-[clamp(1.45rem,2.4vw,1.85rem)] font-semibold leading-none tracking-[-0.03em] text-accent-metric">
+          <bdi dir="ltr">{kpi.value}</bdi>
+        </p>
+        <p class="mt-2.5 text-[13px] font-medium leading-snug text-text-primary sm:text-sm">{kpi.label[lang]}</p>
+        <p class="mt-1.5 hidden text-xs leading-relaxed text-text-secondary sm:block">{kpi.detail[lang]}</p>
+      </article>
+    ))
+  }
+</div>
