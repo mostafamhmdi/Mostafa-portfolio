@@ -113,8 +113,8 @@ export const ui = {
     sections: {
       about: {
         eyebrow: 'About',
-        title: 'From first principles to production AI.',
-        lead: 'I’m Mostafa Mohammadi—an AI Engineer and Data Scientist turning messy language, audio, and real-world data into dependable software.',
+        title: 'Rooted in Data Science. Engineered for Intelligent Systems.',
+        lead: 'I’m Mostafa Mohammadi—an AI Engineer whose path evolved from data science and machine learning into architecting end-to-end intelligent systems.',
       },
       stack: {
         eyebrow: 'Engineering Stack',
@@ -155,7 +155,7 @@ export const ui = {
     },
     about: {
       thesis:
-        'A model in a notebook is only a hypothesis. Real AI engineering is building systems that hold up in the real world.',
+        'I don’t just train models—I architect intelligent systems grounded in data science rigor and engineered to perform under real-world pressure.',
       downloadCv: 'Download CV (PDF)',
       telemetryTitle: 'Current Telemetry',
       telemetryLabel: 'FOCUS // LIVE',
@@ -490,8 +490,8 @@ export const ui = {
     sections: {
       about: {
         eyebrow: 'درباره من',
-        title: 'هوش مصنوعی تولیدی با دقت پژوهشی.',
-        lead: 'در نقطه تلاقی داده‌های پرنوفه دنیای واقعی و نتایج قابل اندازه‌گیری کار می‌کنم؛ ساخت سیستم‌های پردازش زبان طبیعی فارسی و مدل‌های چندوجهی صوتی-زبانی که در محیط تولید اجرا می‌شوند.',
+        title: 'از علم داده و یادگیری ماشین تا مهندسی سیستم‌های هوشمند.',
+        lead: 'مصطفی محمدی هستم؛ مهندس هوش مصنوعی که مسیرم از علوم داده و یادگیری ماشین شروع شد و امروز روی معماری و ساخت سیستم‌های واقعی تمرکز دارم.',
       },
       stack: {
         eyebrow: 'پشته مهندسی',
@@ -532,7 +532,7 @@ export const ui = {
     },
     about: {
       thesis:
-        'سیستم‌های هوش مصنوعی‌ای طراحی می‌کنم که جایگاهشان در تولید را با دقت، توان پردازش و مدل‌های واقعاً کاربردی ثابت می‌کنند.',
+        'مرز بین یک مدل آزمایشگاهی و یک سیستم هوشمند واقعی، مهندسی درست است؛ و من دقیقاً روی همین مرز کار می‌کنم.',
       downloadCv: 'دریافت رزومه (PDF)',
       telemetryTitle: 'تله‌متری جاری',
       telemetryLabel: 'تمرکز // زنده',
