@@ -58,8 +58,8 @@
       "description": "Speech recognition, speech synthesis, and audio-visual models bridging language and sound.",
       "tools": [
         "Speech Processing",
-        "Whisper (ASR)",
-        "VITS (TTS)",
+        "ASR",
+        "TTS",
         "Wav2Lip & wav2vec2",
         "Audio-Visual Modeling"
       ]
