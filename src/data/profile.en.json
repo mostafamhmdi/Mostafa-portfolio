@@ -1,10 +1,11 @@
 {
   "name": "Mostafa Mohammadi",
   "role": "AI Engineer | NLP & Data Science",
-  "credential": "M.Sc. Audio Engineering & Multimodal AI",
+  "credential": "M.Sc. AI Engineering",
   "bio": [
-    "I am an AI engineer focused on production NLP and multimodal systems for Persian. At IranDoc, I design and ship a dual-arm event detection pipeline that processes more than 400,000 social messages per day at 80% precision, and I fine-tuned a Persian bge-m3 sentence-embedding model released on Hugging Face.",
-    "Alongside production work, I am pursuing an M.Sc. in Artificial Intelligence (Audio Engineering) at K. N. Toosi University of Technology, researching multimodal foundation models that connect speech and language. I also design AI curricula and mentor data practitioners, and I enjoy turning messy real-world data into curated open datasets and reproducible pipelines."
+    "Over the past three years, I’ve worked across the full machine learning lifecycle—from data engineering and representation learning to model optimization and production deployment. My core expertise sits at the intersection of Natural Language Processing, Audio and Speech AI, and applied machine learning across analytics, forecasting, and recommendation systems.\n",
+    "My background in Computer Engineering and graduate studies in Artificial Intelligence keep me grounded in fundamentals, while hands-on industry work keeps me pragmatic. I’m less interested in hype and more focused on clean architectures, honest evaluation, and solving hard problems with the simplest approach that actually works.\n",
+    "Alongside building systems, I genuinely enjoy teaching and strengthening the tech community—designing AI curricula, crafting real-world data science challenges, and mentoring practitioners. Explaining complex ideas clearly is one of the sharpest ways I know to test my own understanding."
   ],
   "kpis": [
     {
@@ -91,8 +92,7 @@
         "FastAPI",
         "Git",
         "Linux",
-        "Large-Scale Web Scraping",
-        "Flutter"
+        "Large-Scale Web Scraping"
       ]
     }
   ],
