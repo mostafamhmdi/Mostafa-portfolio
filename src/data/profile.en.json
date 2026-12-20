@@ -11,26 +11,26 @@
     {
       "id": "experience",
       "value": "3+",
-      "label": "Years in production AI & NLP",
-      "detail": "3+ years of end-to-end delivery of production machine learning systems."
+      "label": "Years in AI production world",
+      "detail": "Hands-on experience evolving from analytics and machine learning to production AI engineering."
     },
     {
-      "id": "volume",
-      "value": "400K+",
-      "label": "Daily messages · 80% accurate",
-      "detail": "Dual-arm Persian social event detection at IranDoc."
+      "id": "domains",
+      "value": "4+",
+      "label": "Industries & Applied Domains",
+      "detail": "Delivered solutions across NLP & social analytics, quantitative finance, EdTech, and enterprise operations."
     },
     {
-      "id": "ocr",
-      "value": "570K",
-      "label": "Curated Persian OCR images",
-      "detail": "Character-level dataset with a 91% LeNet accuracy baseline."
+      "id": "lifecycle",
+      "value": "E2E",
+      "label": "Full-Lifecycle AI Delivery",
+      "detail": "End-to-end ownership from raw data pipelines and modeling to rigorous evaluation and deployment."
     },
     {
       "id": "education",
       "value": "M.Sc.",
-      "label": "Audio AI research at KNTU",
-      "detail": "M.Sc. in Artificial Intelligence (Audio Engineering) at K. N. Toosi University of Technology."
+      "label": "AI engineering research at KNTU",
+      "detail": "M.Sc. in Artificial Intelligence at K. N. Toosi University of Technology."
     }
   ],
   "skillLayers": [
