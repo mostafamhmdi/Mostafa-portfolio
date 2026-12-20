@@ -42,44 +42,47 @@ const projects = defineCollection({
   }),
 });
 
-const datasets = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/datasets' }),
-  schema: z.object({
-    lang: langSchema,
-    slugKey: z.string(),
-    title: z.string(),
-    summary: z.string(),
-    type: z.enum(['dataset', 'model']),
-    task: z.string(),
-    size: z.string(),
-    format: z.string(),
-    license: z.string(),
-    year: z.string(),
-    featured: z.boolean(),
-    order: z.number(),
-    huggingfaceUrl: z.string().optional(),
-    repoUrl: z.string().optional(),
-    tags: z.array(z.string()),
-    bibtex: z.string(),
-    sampleColumns: z.array(z.string()),
-    sampleRows: z.array(z.array(z.string())),
-  }),
+const datasetSchema = z.object({
+  resourceKind: z.enum(['dataset', 'model']).default('dataset'),
+  task: z.string(),
+  size: z.string(),
+  format: z.string(),
+  license: z.string(),
+  downloadUrl: z.string().optional(),
+  huggingfaceUrl: z.string().optional(),
+  repoUrl: z.string().optional(),
+  bibtex: z.string().optional(),
+  sampleColumns: z.array(z.string()).default([]),
+  sampleRows: z.array(z.array(z.string())).default([]),
+});
+
+const blogBaseSchema = z.object({
+  lang: langSchema,
+  slugKey: z.string(),
+  title: z.string(),
+  description: z.string(),
+  pubDate: z.coerce.date(),
+  updatedDate: z.coerce.date().optional(),
+  tags: z.array(z.string()),
+  readingTime: z.string(),
+  draft: z.boolean().default(false),
+  coverImage: z.string().optional(),
+  postType: z.enum(['article', 'dataset']).default('article'),
+  seoKeywords: z.array(z.string()).default([]),
+  dataset: datasetSchema.optional(),
 });
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
-  schema: z.object({
-    lang: langSchema,
-    slugKey: z.string(),
-    title: z.string(),
-    description: z.string(),
-    pubDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
-    tags: z.array(z.string()),
-    readingTime: z.string(),
-    draft: z.boolean().default(false),
-    coverImage: z.string().optional(),
+  schema: blogBaseSchema.superRefine((data, ctx) => {
+    if (data.postType === 'dataset' && !data.dataset) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['dataset'],
+        message: "Dataset metadata is required when postType is 'dataset'.",
+      });
+    }
   }),
 });
 
-export const collections = { projects, datasets, blog };
+export const collections = { projects, blog };

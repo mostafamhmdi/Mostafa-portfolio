@@ -1,0 +1,348 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Lang } from '../../i18n/config';
+import { ui } from '../../i18n/ui';
+import { firstUsableUrl } from '../../lib/blog';
+import { GITHUB_PATH } from '../icons/brandPaths';
+import BibtexBox from './BibtexBox';
+
+interface Props {
+  lang: Lang;
+  data: CollectionEntry<'blog'>['data'];
+}
+
+const { lang, data } = Astro.props;
+const t = ui[lang];
+const copy = t.blog.post.dataset;
+const ds = data.dataset;
+
+const kicker = ds?.resourceKind === 'model' ? copy.kickerModel : copy.kickerDataset;
+const specs = ds
+  ? [
+      { key: 'task', label: copy.specs.task, value: ds.task },
+      { key: 'size', label: copy.specs.size, value: ds.size },
+      { key: 'format', label: copy.specs.format, value: ds.format },
+      { key: 'license', label: copy.specs.license, value: ds.license },
+    ]
+  : [];
+
+const downloadHref = firstUsableUrl(ds?.downloadUrl);
+const huggingfaceHref = firstUsableUrl(ds?.huggingfaceUrl);
+const repoHref = firstUsableUrl(ds?.repoUrl);
+const anyLive = Boolean(downloadHref || huggingfaceHref || repoHref);
+
+const columns = ds?.sampleColumns ?? [];
+const rows = ds?.sampleRows ?? [];
+const hasSample = columns.length > 0 && rows.length > 0;
+const bibtex = ds?.bibtex?.trim() ?? '';
+const hasBibtex = bibtex.length > 0;
+
+const secondaryBase =
+  'inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3.5 text-[12.5px] font-semibold transition-[border-color,background-color,color,transform] duration-200';
+const secondaryLive = `${secondaryBase} border-border-strong bg-bg-elevated/55 text-text-primary hover:-translate-y-0.5 hover:border-accent-primary/45 hover:text-accent-primary`;
+const secondaryPending = `${secondaryBase} cursor-not-allowed border-dashed border-border-strong/80 bg-bg-primary/35 text-text-secondary`;
+---
+
+{
+  ds && (
+    <div data-dataset-preview data-resource-kind={ds.resourceKind} class="mt-10 grid gap-5">
+      <section
+        data-dataset-module
+        aria-label={copy.releaseLabel}
+        class="relative overflow-hidden rounded-2xl border border-accent-metric/25 bg-bg-surface/70 shadow-[0_28px_70px_-50px_rgba(2,6,23,0.75)]"
+      >
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute -end-16 -top-20 h-48 w-48 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent-metric)_16%,transparent),transparent)] blur-2xl"
+        />
+
+        <div class="relative p-5 sm:p-6">
+          <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-accent-metric/35 bg-accent-metric/10 px-2.5 py-1 text-[10.5px] font-semibold text-accent-metric">
+                {ds.resourceKind === 'model' ? (
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-3.5 w-3.5">
+                    <path
+                      d="m10 3.2 5.8 3.1v7.4L10 16.8l-5.8-3.1V6.3L10 3.2Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="m4.4 6.5 5.6 3 5.6-3M10 9.5v7.1"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-3.5 w-3.5">
+                    <ellipse cx="10" cy="5" rx="5.5" ry="2.2" stroke="currentColor" stroke-width="1.5" />
+                    <path
+                      d="M4.5 5v4.6c0 1.2 2.46 2.2 5.5 2.2s5.5-1 5.5-2.2V5M4.5 9.6V14c0 1.2 2.46 2.2 5.5 2.2s5.5-1 5.5-2.2V9.6"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                )}
+                <span>{kicker}</span>
+              </span>
+              <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-text-secondary/70 rtl:tracking-normal">
+                {copy.releaseLabel}
+              </span>
+            </div>
+
+            <div data-dataset-actions class="flex flex-wrap items-center gap-2.5">
+              {downloadHref ? (
+                <a
+                  href={downloadHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-dataset-action="download"
+                  data-state="live"
+                  aria-label={`${copy.download} — ${copy.externalNote}`}
+                  class="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent-metric px-4 text-[12.5px] font-semibold text-[#1c1300] shadow-[0_14px_36px_-16px_color-mix(in_srgb,var(--accent-metric)_82%,transparent)] transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0"
+                >
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 rtl:-scale-x-100">
+                    <path
+                      d="M10 3.5v9m0 0 3.3-3.3M10 12.5 6.7 9.2M4 15.8h12"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>{copy.download}</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  data-dataset-action="download"
+                  data-state="pending"
+                  title={copy.comingSoon}
+                  class="inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-dashed border-accent-metric/40 bg-accent-metric/10 px-4 text-[12.5px] font-semibold text-accent-metric"
+                >
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4">
+                    <circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.5" />
+                    <path
+                      d="M10 6.6V10l2.2 1.4"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>{copy.comingSoon}</span>
+                </button>
+              )}
+
+              {huggingfaceHref ? (
+                <a
+                  href={huggingfaceHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-dataset-action="huggingface"
+                  data-state="live"
+                  aria-label={`${copy.openHuggingface} — ${copy.externalNote}`}
+                  class={secondaryLive}
+                >
+                  <span dir="ltr" aria-hidden="true" class="font-mono text-[10px] font-bold leading-none">
+                    HF
+                  </span>
+                  <span>{copy.openHuggingface}</span>
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-3.5 w-3.5">
+                    <path
+                      d="M6 14 14 6m0 0H8.5M14 6v5.5"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  data-dataset-action="huggingface"
+                  data-state="pending"
+                  title={copy.comingSoon}
+                  aria-label={`${copy.openHuggingface} — ${copy.comingSoon}`}
+                  class={secondaryPending}
+                >
+                  <span dir="ltr" aria-hidden="true" class="font-mono text-[10px] font-bold leading-none">
+                    HF
+                  </span>
+                  <span>{copy.openHuggingface}</span>
+                  <span class="rounded-md border border-dashed border-current px-1.5 py-0.5 text-[9.5px] font-semibold leading-none opacity-80">
+                    {copy.soon}
+                  </span>
+                </button>
+              )}
+
+              {repoHref ? (
+                <a
+                  href={repoHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-dataset-action="repo"
+                  data-state="live"
+                  aria-label={`${copy.repo} — ${copy.externalNote}`}
+                  class={secondaryLive}
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-3.5 w-3.5">
+                    <path d={GITHUB_PATH} />
+                  </svg>
+                  <span>{copy.repo}</span>
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-3.5 w-3.5">
+                    <path
+                      d="M6 14 14 6m0 0H8.5M14 6v5.5"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  data-dataset-action="repo"
+                  data-state="pending"
+                  title={copy.repoComingSoon}
+                  aria-label={`${copy.repo} — ${copy.repoComingSoon}`}
+                  class={secondaryPending}
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-3.5 w-3.5">
+                    <path d={GITHUB_PATH} />
+                  </svg>
+                  <span>{copy.repo}</span>
+                  <span class="rounded-md border border-dashed border-current px-1.5 py-0.5 text-[9.5px] font-semibold leading-none opacity-80">
+                    {copy.soon}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <dl
+            data-dataset-specs
+            class="mt-5 grid gap-px overflow-hidden rounded-xl border border-border-subtle bg-border-subtle sm:grid-cols-2 xl:grid-cols-4"
+          >
+            {specs.map((spec) => (
+              <div data-dataset-spec={spec.key} class="min-w-0 bg-bg-surface/95 px-4 py-3.5">
+                <dt class="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-accent-metric/85 rtl:tracking-normal">
+                  {spec.label}
+                </dt>
+                <dd dir="auto" class="mt-1 text-[13px] font-medium leading-snug text-text-primary">
+                  {spec.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          {anyLive && (
+            <p class="mt-3 text-end text-[10.5px] text-text-secondary/70">{copy.externalNote}</p>
+          )}
+        </div>
+      </section>
+
+      {(hasSample || hasBibtex) && (
+        <div class="grid gap-5 lg:grid-cols-12">
+          {hasSample && (
+            <section
+              data-sample-table
+              aria-labelledby="sample-data-heading"
+              class:list={[
+                'min-w-0 overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface/70',
+                hasBibtex ? 'lg:col-span-8' : 'lg:col-span-12',
+              ]}
+            >
+              <div class="flex flex-col gap-3 border-b border-border-subtle px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-primary rtl:tracking-normal">
+                      Sample
+                    </span>
+                    <span aria-hidden="true" class="h-px w-5 bg-border-strong" />
+                    <h2
+                      id="sample-data-heading"
+                      class="text-[13.5px] font-semibold tracking-[-0.01em] text-text-primary rtl:tracking-normal"
+                    >
+                      {copy.sampleTitle}
+                    </h2>
+                  </div>
+                  <p class="mt-1 max-w-xl text-[12px] leading-relaxed text-text-secondary">
+                    {copy.sampleLead}
+                  </p>
+                </div>
+                <p
+                  dir="ltr"
+                  class="shrink-0 font-mono text-[10.5px] text-text-secondary"
+                  data-sample-counts
+                >
+                  {rows.length} {copy.rows} · {columns.length} {copy.columns}
+                </p>
+              </div>
+
+              <div class="palette-scroll max-w-full overflow-x-auto">
+                <table class="w-full min-w-[44rem] border-collapse text-start text-[12px]">
+                  <caption class="sr-only">{copy.sampleCaption}</caption>
+                  <thead>
+                    <tr class="bg-bg-primary/50">
+                      {columns.map((column) => (
+                        <th
+                          scope="col"
+                          dir="auto"
+                          class="whitespace-nowrap border-b border-border-subtle px-4 py-3 text-start font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-text-secondary rtl:tracking-normal"
+                        >
+                          {column}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => (
+                      <tr class="border-b border-border-subtle/70 transition-colors last:border-b-0 hover:bg-bg-elevated/30">
+                        {columns.map((_, cellIndex) => (
+                          <td
+                            dir="auto"
+                            class:list={[
+                              'px-4 py-3 align-top leading-[1.65] text-text-primary/90',
+                              columns.length > 4 && cellIndex === columns.length - 1
+                                ? 'min-w-[18rem] max-w-[26rem] whitespace-normal'
+                                : 'whitespace-nowrap',
+                            ]}
+                          >
+                            {row[cellIndex] ?? ''}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {hasBibtex && (
+            <div
+              class:list={[
+                'min-w-0',
+                hasSample ? 'lg:col-span-4' : 'lg:col-span-12',
+              ]}
+            >
+              <BibtexBox client:load bibtex={bibtex} lang={lang} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

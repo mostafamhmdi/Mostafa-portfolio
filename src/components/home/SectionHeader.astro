@@ -1,0 +1,20 @@
+---
+interface Props {
+  index: string;
+  eyebrow: string;
+  title: string;
+  lead?: string;
+}
+
+const { index, eyebrow, title, lead } = Astro.props;
+---
+
+<header class="max-w-3xl" data-section-header>
+  <div class="section-eyebrow">
+    <span dir="ltr" class="section-index">{index}<span class="section-slash"> //</span></span>
+    <span class="section-label">{eyebrow}</span>
+    <span class="section-rule" aria-hidden="true"></span>
+  </div>
+  <h2 class="section-title">{title}</h2>
+  {lead && <p class="section-lead">{lead}</p>}
+</header>

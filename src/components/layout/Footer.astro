@@ -1,0 +1,136 @@
+---
+import { contacts } from '../../data/profile';
+import { ui } from '../../i18n/ui';
+import type { Lang } from '../../i18n/config';
+
+interface Props {
+  lang: Lang;
+  /** Current localized pathname; keeps home anchors working from inner routes. */
+  currentPath?: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const t = ui[lang];
+const f = t.footer;
+
+const homeHref = `/${lang}/`;
+const blogHref = `/${lang}/blog/`;
+const rawPath = currentPath ?? Astro.url.pathname;
+const normalizedPath = `${rawPath.replace(/\/+$/, '')}/`;
+const isHome = normalizedPath === homeHref;
+const isBlog = normalizedPath === blogHref || normalizedPath.startsWith(blogHref);
+const sectionHref = (id: string) => (isHome ? `#${id}` : `${homeHref}#${id}`);
+
+const links = [
+  { key: 'home', href: homeHref, label: f.links.home, active: isHome },
+  { key: 'about', href: sectionHref('about'), label: f.links.about, active: false },
+  { key: 'stack', href: sectionHref('stack'), label: f.links.stack, active: false },
+  { key: 'experience', href: sectionHref('experience'), label: f.links.experience, active: false },
+  { key: 'education', href: sectionHref('education'), label: f.links.education, active: false },
+  { key: 'writing', href: sectionHref('writing'), label: f.links.writing, active: false },
+  { key: 'blog', href: blogHref, label: f.links.blog, active: isBlog },
+  { key: 'contact', href: sectionHref('contact'), label: f.links.contact, active: false },
+];
+
+const year = 2026;
+---
+
+<footer class="relative mt-4 border-t border-border-subtle bg-bg-primary/80" data-site-footer>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-primary/30 to-transparent"
+  >
+  </div>
+
+  <div class="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+      <div class="max-w-sm">
+        <a href={homeHref} class="inline-flex items-center gap-2.5 rounded-xl">
+          <span
+            aria-hidden="true"
+            class="grid h-9 w-9 place-items-center rounded-[10px] border border-border-subtle bg-bg-surface"
+          >
+            <svg viewBox="0 0 28 28" class="h-9 w-9" fill="none">
+              <path
+                d="M6 15h3.2l2.1-6.2 3.9 12 2.3-8.4 1.6 4.2h0.9"
+                class="stroke-accent-primary"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+              <circle cx="22" cy="16.6" r="1.5" class="fill-accent-metric"></circle>
+            </svg>
+          </span>
+          <span class="text-[15px] font-semibold tracking-[-0.01em] text-text-primary">
+            Mostafa Mohammadi
+          </span>
+        </a>
+
+        <p class="mt-4 text-[13px] leading-relaxed text-text-secondary">{f.tagline}</p>
+        <p class="mt-2 font-mono text-[11px] text-text-secondary/75 rtl:font-sans">
+          {f.location}
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-10 lg:gap-14">
+        <nav aria-label={t.nav.primaryLabel}>
+          <ul class="grid grid-cols-2 gap-x-8 gap-y-2 sm:gap-x-10">
+            {
+              links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    data-footer-link={link.key}
+                    aria-current={link.active ? 'page' : undefined}
+                    class:list={[
+                      'inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors',
+                      link.active
+                        ? 'text-accent-primary'
+                        : 'text-text-secondary hover:text-text-primary',
+                    ]}
+                  >
+                    {link.active && (
+                      <span
+                        aria-hidden="true"
+                        class="h-1 w-1 rounded-full bg-accent-primary"
+                      />
+                    )}
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="flex flex-col items-start gap-3 sm:items-end">
+          <a
+            href={`mailto:${contacts.email}`}
+            class="font-mono text-[12px] text-text-secondary transition-colors hover:text-accent-primary"
+          >
+            <bdi dir="ltr">{contacts.email}</bdi>
+          </a>
+
+          <a
+            href="#top"
+            class="group inline-flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-bg-surface/70 px-4 text-[13px] font-semibold text-text-primary transition-[border-color,background-color,transform] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:bg-bg-surface"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 text-accent-primary transition-transform duration-200 group-hover:-translate-y-0.5">
+              <path
+                d="M10 16V4m0 0-4.5 4.5M10 4l4.5 4.5"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+            </svg>
+            {f.backToTop}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-9 flex flex-col gap-3 border-t border-border-subtle pt-6 text-[11.5px] text-text-secondary/80 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} Mostafa Mohammadi</p>
+      <p class="font-mono rtl:font-sans">{f.colophon}</p>
+    </div>
+  </div>
+</footer>

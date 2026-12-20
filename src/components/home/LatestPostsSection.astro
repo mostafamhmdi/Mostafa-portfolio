@@ -1,0 +1,209 @@
+---
+import SectionHeader from './SectionHeader.astro';
+import { blogIndexPath, blogPostPath, formatBlogDate, getPublishedPosts } from '../../lib/blog';
+import { ui } from '../../i18n/ui';
+import type { Lang } from '../../i18n/config';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const copy = t.sections.writing;
+const archiveCopy = t.blog.archive;
+const posts = (await getPublishedPosts(lang)).slice(0, 3);
+---
+
+<section
+  id="writing"
+  data-section="writing"
+  class="relative scroll-mt-24 border-t border-border-subtle/70 py-20 sm:py-24 lg:py-28"
+>
+  <div class="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+      <SectionHeader
+        index="05"
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        lead={copy.lead}
+      />
+
+      <a
+        href={blogIndexPath(lang)}
+        class="group inline-flex w-fit shrink-0 items-center gap-2 rounded-xl border border-border-subtle bg-bg-surface/70 px-4 py-2.5 text-[13px] font-semibold text-text-primary transition-[border-color,background-color,color] duration-200 hover:border-accent-primary/45 hover:bg-bg-elevated/60 hover:text-accent-primary"
+      >
+        <span>{copy.viewAll}</span>
+        <svg
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+          class="h-4 w-4 rtl:-scale-x-100"
+        >
+          <path
+            d="M4 10h11m0 0-4.25-4.25M15 10l-4.25 4.25"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      </a>
+    </div>
+
+    {
+      posts.length > 0 ? (
+        <div class="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          {posts.map((post, index) => {
+            const data = post.data;
+            const isDataset = data.postType === 'dataset';
+            const kind = data.dataset?.resourceKind ?? 'dataset';
+            const typeLabel = isDataset
+              ? kind === 'model'
+                ? archiveCopy.typeModel
+                : archiveCopy.typeDataset
+              : archiveCopy.typeArticle;
+            const ctaLabel = isDataset
+              ? kind === 'model'
+                ? archiveCopy.viewModel
+                : archiveCopy.viewDataset
+              : archiveCopy.readArticle;
+            const specs = isDataset && data.dataset
+              ? [data.dataset.size, data.dataset.format, data.dataset.license]
+              : [];
+
+            return (
+              <article
+                data-latest-post
+                data-post-type={data.postType}
+                data-post-slug={data.slugKey}
+                class="group relative flex"
+              >
+                <a
+                  href={blogPostPath(lang, data.slugKey)}
+                  aria-label={`${data.title} — ${ctaLabel}`}
+                  class="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface p-5 transition-[transform,border-color,background-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-border-strong hover:bg-bg-elevated/35 hover:shadow-[0_24px_55px_-34px_rgba(2,6,23,0.7)] sm:p-6"
+                >
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      'absolute inset-x-0 top-0 h-px',
+                      isDataset
+                        ? 'bg-gradient-to-r from-transparent via-accent-metric/70 to-transparent'
+                        : 'bg-gradient-to-r from-transparent via-accent-primary/55 to-transparent',
+                    ]}
+                  />
+
+                  <div class="flex items-center justify-between gap-3">
+                    <span
+                      class:list={[
+                        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] rtl:tracking-normal',
+                        isDataset
+                          ? 'border-accent-metric/35 bg-accent-metric/10 text-accent-metric'
+                          : 'border-accent-primary/30 bg-accent-primary/10 text-accent-primary',
+                      ]}
+                    >
+                      {isDataset ? (
+                        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-3.5 w-3.5">
+                          <ellipse cx="10" cy="5" rx="5.5" ry="2.2" stroke="currentColor" stroke-width="1.5" />
+                          <path
+                            d="M4.5 5v4.6c0 1.2 2.46 2.2 5.5 2.2s5.5-1 5.5-2.2V5M4.5 9.6V14c0 1.2 2.46 2.2 5.5 2.2s5.5-1 5.5-2.2V9.6"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                          />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-3.5 w-3.5">
+                          <path
+                            d="M5 3.5h6.5L15 7v9.5H5V3.5Z"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linejoin="round"
+                          />
+                          <path d="M11.2 3.5V7H15M7.5 10.5h5M7.5 13.2h3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                      )}
+                      <span class="font-sans normal-case tracking-normal rtl:tracking-normal">{typeLabel}</span>
+                    </span>
+                    <span dir="ltr" class="font-mono text-[10px] text-text-secondary/55">
+                      {String(index + 1).padStart(2, '0')} / {String(posts.length).padStart(2, '0')}
+                    </span>
+                  </div>
+
+                  <div class="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-text-secondary">
+                    <time datetime={data.pubDate.toISOString()}>{formatBlogDate(data.pubDate, lang)}</time>
+                    <span aria-hidden="true" class="h-1 w-1 rounded-full bg-text-secondary/40" />
+                    <span>{data.readingTime}</span>
+                  </div>
+
+                  <h3 class="mt-2.5 text-[19px] font-semibold leading-[1.35] tracking-[-0.02em] text-text-primary transition-colors duration-200 group-hover:text-accent-primary rtl:leading-[1.55] rtl:tracking-normal sm:text-[21px]">
+                    {data.title}
+                  </h3>
+
+                  <p class="mt-3 line-clamp-3 text-[13.5px] leading-relaxed text-text-secondary">
+                    {data.description}
+                  </p>
+
+                  {isDataset && specs.length > 0 && (
+                    <dl class="mt-5 grid gap-2 rounded-xl border border-accent-metric/20 bg-accent-metric/[0.045] p-3 text-[11px] sm:grid-cols-3">
+                      <div class="min-w-0">
+                        <dt class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-accent-metric/75 rtl:tracking-normal">
+                          {t.blog.post.dataset.specs.size}
+                        </dt>
+                        <dd class="mt-0.5 truncate font-medium text-text-primary">{specs[0]}</dd>
+                      </div>
+                      <div class="min-w-0">
+                        <dt class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-accent-metric/75 rtl:tracking-normal">
+                          {t.blog.post.dataset.specs.format}
+                        </dt>
+                        <dd class="mt-0.5 truncate font-medium text-text-primary">{specs[1]}</dd>
+                      </div>
+                      <div class="min-w-0">
+                        <dt class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-accent-metric/75 rtl:tracking-normal">
+                          {t.blog.post.dataset.specs.license}
+                        </dt>
+                        <dd class="mt-0.5 truncate font-medium text-text-primary">{specs[2]}</dd>
+                      </div>
+                    </dl>
+                  )}
+
+                  <div class="mt-auto flex items-end justify-between gap-4 pt-6">
+                    <div class="flex min-w-0 flex-wrap gap-1.5">
+                      {data.tags.slice(0, 2).map((tag) => (
+                        <span class="rounded-md border border-border-subtle bg-bg-primary/45 px-2 py-0.5 text-[10.5px] font-medium text-text-secondary">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <span class="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-text-primary transition-colors group-hover:text-accent-primary">
+                      {ctaLabel}
+                      <svg
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        aria-hidden="true"
+                        class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                      >
+                        <path
+                          d="M5.5 14.5 14.5 5.5m0 0h-6m6 0v6"
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        ></path>
+                      </svg>
+                    </span>
+                  </div>
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <p class="mt-12 rounded-2xl border border-border-subtle bg-bg-surface p-8 text-center text-sm text-text-secondary">
+          {copy.empty}
+        </p>
+      )
+    }
+  </div>
+</section>

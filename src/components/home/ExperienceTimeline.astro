@@ -1,0 +1,157 @@
+---
+import profile from '../../data/profile';
+import { ui } from '../../i18n/ui';
+import type { Lang } from '../../i18n/config';
+import SectionHeader from './SectionHeader.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const experience = profile.experience;
+const total = experience.length;
+---
+
+<section
+  id="experience"
+  data-section="experience"
+  class="relative scroll-mt-24 py-20 sm:py-24 lg:py-28"
+>
+  <div class="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+    <SectionHeader
+      index="03"
+      eyebrow={t.sections.experience.eyebrow}
+      title={t.sections.experience.title}
+      lead={t.sections.experience.lead}
+    />
+
+    <ol class="mt-12 space-y-6 lg:space-y-7">
+      {
+        experience.map((job, index) => (
+          <li
+            class="relative grid gap-4 lg:grid-cols-12 lg:gap-8"
+            data-experience-item={job.id}
+          >
+            {/* Start rail: oversized index, date range, location, live Present pill */}
+            <div class="relative flex flex-wrap items-center gap-x-4 gap-y-2 pe-0 lg:col-span-4 lg:flex-col lg:items-start lg:justify-start lg:gap-2 lg:pe-10 lg:pt-1">
+              {index < total - 1 && (
+                <span
+                  aria-hidden="true"
+                  class="absolute -bottom-10 top-8 end-0 hidden w-px bg-gradient-to-b from-border-strong via-border-subtle to-border-subtle lg:block"
+                />
+              )}
+              <span
+                aria-hidden="true"
+                class="absolute top-[2.15rem] end-[-3px] hidden h-[7px] w-[7px] rounded-full border border-accent-primary/80 bg-bg-primary shadow-[0_0_10px_color-mix(in_srgb,var(--accent-primary)_55%,transparent)] lg:block"
+              />
+
+              <span
+                dir="ltr"
+                aria-hidden="true"
+                class="font-mono text-[42px] font-bold leading-none tracking-[-0.04em] text-text-primary/10 lg:text-[54px]"
+              >
+                {job.index}
+              </span>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  dir="ltr"
+                  class="font-mono text-[12.5px] font-medium text-text-primary"
+                >
+                  {job.period[lang]}
+                </span>
+                {job.isCurrent && (
+                  <span
+                    class="inline-flex items-center gap-1.5 rounded-full border border-accent-primary/35 bg-accent-primary/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-accent-primary rtl:normal-case rtl:tracking-normal"
+                    data-present-badge
+                  >
+                    <span class="relative flex h-1.5 w-1.5" aria-hidden="true">
+                      <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-primary opacity-70" />
+                      <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent-primary" />
+                    </span>
+                    {t.experience.present}
+                  </span>
+                )}
+              </div>
+
+              <p class="text-[13px] text-text-secondary">{job.location[lang]}</p>
+            </div>
+
+            {/* End card: glassmorphic elevated role card */}
+            <div class="lg:col-span-8">
+              <article class="group relative overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface/80 p-6 backdrop-blur-sm transition-[border-color,transform,box-shadow,background-color] duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:bg-bg-surface hover:shadow-[0_28px_64px_-40px_color-mix(in_srgb,var(--text-primary)_42%,transparent)] sm:p-7">
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border-strong to-transparent"
+                />
+
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <h3 class="text-xl font-semibold tracking-[-0.02em] text-text-primary">
+                      {job.role[lang]}
+                    </h3>
+                    <p class="mt-1 text-sm font-medium text-text-secondary">
+                      {job.company[lang]}
+                    </p>
+                  </div>
+
+                  <span
+                    class="inline-flex max-w-full items-center gap-2 rounded-lg border border-accent-metric/30 bg-accent-metric/10 px-3 py-1.5 font-mono text-[11.5px] font-semibold leading-snug text-accent-metric"
+                    data-metric-badge
+                  >
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-3.5 w-3.5 shrink-0">
+                      <path
+                        d="M3 14.5 7.4 9l3.1 2.8L17 5.5"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M13 5.5h4v4"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span dir="auto">{job.metricBadge[lang]}</span>
+                  </span>
+                </div>
+
+                <p class="mt-4 max-w-[68ch] text-[14.5px] leading-relaxed text-text-secondary">
+                  {job.summary[lang]}
+                </p>
+
+                <ul class="mt-5 space-y-2.5">
+                  {job.highlights[lang].map((highlight) => (
+                    <li class="flex gap-3 text-[14px] leading-relaxed text-text-secondary">
+                      <span
+                        aria-hidden="true"
+                        class="mt-[0.62rem] h-1 w-3 shrink-0 rounded-full bg-accent-primary/70"
+                      />
+                      <span>{highlight}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <ul
+                  class="mt-6 flex flex-wrap gap-2 border-t border-border-subtle pt-5"
+                  aria-label={t.stack.toolsLabel}
+                >
+                  {job.stack.map((tech) => (
+                    <li class="rounded-md border border-border-subtle bg-bg-primary/55 px-2 py-1 font-mono text-[11px] leading-none text-text-secondary transition-colors duration-200 hover:border-accent-primary/40 hover:text-text-primary">
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

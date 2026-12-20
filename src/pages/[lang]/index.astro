@@ -1,10 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Navbar from '../../components/layout/Navbar';
 import CommandPalette from '../../components/layout/CommandPalette';
 import HeroSection from '../../components/hero/HeroSection.astro';
-import type { PaletteItem } from '../../components/layout/types';
+import AboutSection from '../../components/home/AboutSection.astro';
+import LayeredStack from '../../components/home/LayeredStack';
+import ExperienceTimeline from '../../components/home/ExperienceTimeline.astro';
+import EducationSection from '../../components/home/EducationSection.astro';
+import LatestPostsSection from '../../components/home/LatestPostsSection.astro';
+import ContactCards from '../../components/home/ContactCards';
+import Footer from '../../components/layout/Footer.astro';
 import {
   defaultLang,
   getAlternateLang,
@@ -16,6 +21,7 @@ import {
 } from '../../i18n/config';
 import { ui } from '../../i18n/ui';
 import profile, { contacts } from '../../data/profile';
+import { buildPaletteItems } from '../../lib/palette';
 
 export function getStaticPaths() {
   return languages.map((lang) => ({ params: { lang } }));
@@ -26,183 +32,16 @@ const t = ui[lang];
 const dir = getDirection(lang);
 const alternateLang = getAlternateLang(lang);
 const switchHref = getLocalizedPath(alternateLang);
+const currentPath = getLocalizedPath(lang);
 
-const [projectEntries, datasetEntries, blogEntries] = await Promise.all([
-  getCollection('projects', (entry) => entry.data.lang === lang),
-  getCollection('datasets', (entry) => entry.data.lang === lang),
-  getCollection('blog', (entry) => entry.data.lang === lang && !entry.data.draft),
-]);
-
-const projects = [...projectEntries].sort((a, b) => a.data.order - b.data.order);
-const datasets = [...datasetEntries].sort((a, b) => a.data.order - b.data.order);
-const posts = [...blogEntries].sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
-
-// Section and collection entries target home anchors until detail routes exist (Phases 4–5).
-const sectionItems: PaletteItem[] = [
-  {
-    id: 'section-about',
-    group: 'sections',
-    title: t.nav.about,
-    subtitle: t.palette.sectionSubtitles.about,
-    href: '#about',
-    icon: 'section',
-    keywords: 'about bio profile cv resume biography درباره بیوگرافی رزومه',
-  },
-  {
-    id: 'section-experience',
-    group: 'sections',
-    title: t.nav.experience,
-    subtitle: t.palette.sectionSubtitles.experience,
-    href: '#experience',
-    icon: 'section',
-    keywords: 'experience career work timeline irandoc quera تجربه کار حرفه‌ای سابقه',
-  },
-  {
-    id: 'section-projects',
-    group: 'sections',
-    title: t.nav.projects,
-    subtitle: t.palette.sectionSubtitles.projects,
-    href: '#projects',
-    icon: 'section',
-    keywords: 'projects portfolio case studies پروژه‌ها نمونه‌کار',
-  },
-  {
-    id: 'section-datasets',
-    group: 'sections',
-    title: t.nav.datasets,
-    subtitle: t.palette.sectionSubtitles.datasets,
-    href: '#datasets',
-    icon: 'section',
-    keywords: 'datasets models open source hugging face مجموعه‌داده مدل متن‌باز',
-  },
-  {
-    id: 'section-blog',
-    group: 'sections',
-    title: t.nav.blog,
-    subtitle: t.palette.sectionSubtitles.blog,
-    href: '#blog',
-    icon: 'section',
-    keywords: 'blog articles writing posts بلاگ مقالات نوشته‌ها',
-  },
-  {
-    id: 'section-contact',
-    group: 'sections',
-    title: t.nav.contact,
-    subtitle: t.palette.sectionSubtitles.contact,
-    href: '#contact',
-    icon: 'section',
-    keywords: 'contact email telegram phone تماس ایمیل تلگرام تلفن',
-  },
-];
-
-const actionItems: PaletteItem[] = [
-  {
-    id: 'action-toggle-theme',
-    group: 'actions',
-    title: t.palette.actions.toggleTheme,
-    subtitle: t.palette.actionDetails.theme,
-    action: 'toggle-theme',
-    icon: 'theme',
-    keywords: 'theme dark light appearance mode ظاهر پوسته تیره روشن',
-  },
-  {
-    id: 'action-switch-language',
-    group: 'actions',
-    title: t.palette.actions.switchLanguage,
-    subtitle: alternateLang === 'fa' ? 'فارسی' : 'English',
-    action: 'switch-language',
-    icon: 'language',
-    href: switchHref,
-    keywords: `language english persian fa en ${alternateLang} زبان فارسی انگلیسی`,
-  },
-  {
-    id: 'action-copy-email',
-    group: 'actions',
-    title: t.palette.actions.copyEmail,
-    subtitle: t.palette.actionDetails.email,
-    action: 'copy-email',
-    icon: 'email',
-    keywords: 'email mail copy contact clipboard ایمیل رایانامه کپی تماس',
-  },
-  {
-    id: 'action-github',
-    group: 'actions',
-    title: t.palette.actions.openGithub,
-    subtitle: t.palette.actionDetails.github,
-    action: 'external',
-    icon: 'github',
-    href: contacts.github,
-    keywords: 'github git code profile گیت هاب',
-  },
-  {
-    id: 'action-huggingface',
-    group: 'actions',
-    title: t.palette.actions.openHuggingface,
-    subtitle: t.palette.actionDetails.huggingface,
-    action: 'external',
-    icon: 'huggingface',
-    href: contacts.huggingface,
-    keywords: 'hugging face hf models datasets هاگینگ فیس مدل',
-  },
-  {
-    id: 'action-linkedin',
-    group: 'actions',
-    title: t.palette.actions.openLinkedin,
-    subtitle: t.palette.actionDetails.linkedin,
-    action: 'external',
-    icon: 'linkedin',
-    href: contacts.linkedin,
-    keywords: 'linkedin network career لینکدین',
-  },
-];
-
-const projectItems: PaletteItem[] = projects.map((entry) => ({
-  id: `project-${entry.data.slugKey}`,
-  group: 'projects',
-  title: entry.data.title,
-  subtitle: entry.data.tagline,
-  meta: `${t.palette.categories[entry.data.category]} · ${entry.data.year}`,
-  href: '#projects',
-  icon: 'project',
-  keywords: `${entry.data.slugKey} ${entry.data.category} ${entry.data.year} ${entry.data.stack.join(' ')} project پروژه`,
-}));
-
-const datasetItems: PaletteItem[] = datasets.map((entry) => ({
-  id: `dataset-${entry.data.slugKey}`,
-  group: 'datasets',
-  title: entry.data.title,
-  subtitle: entry.data.summary,
-  meta: `${t.palette.kinds[entry.data.type]} · ${entry.data.year}`,
-  href: '#datasets',
-  icon: entry.data.type === 'model' ? 'model' : 'dataset',
-  keywords: `${entry.data.slugKey} ${entry.data.type} ${entry.data.task} ${entry.data.format} ${entry.data.tags.join(' ')} dataset model مجموعه‌داده مدل`,
-}));
-
-const blogItems: PaletteItem[] = posts.map((entry) => ({
-  id: `blog-${entry.data.slugKey}`,
-  group: 'blog',
-  title: entry.data.title,
-  subtitle: entry.data.description,
-  meta: entry.data.readingTime,
-  href: '#blog',
-  icon: 'blog',
-  keywords: `${entry.data.slugKey} ${entry.data.tags.join(' ')} ${entry.data.readingTime} blog post article بلاگ مقاله`,
-}));
-
-const paletteItems: PaletteItem[] = [
-  ...sectionItems,
-  ...actionItems,
-  ...projectItems,
-  ...datasetItems,
-  ...blogItems,
-];
+const paletteItems = await buildPaletteItems(lang, { isHome: true, switchHref });
 ---
 
 <BaseLayout
   lang={lang}
   title={t.meta.title}
   description={t.meta.description}
-  canonicalPath={getLocalizedPath(lang)}
+  canonicalPath={currentPath}
 >
   <Navbar
     client:load
@@ -212,6 +51,7 @@ const paletteItems: PaletteItem[] = [
     switchHref={switchHref}
     brandName={profile.name[lang]}
     copy={t}
+    currentPath={currentPath}
   />
   <CommandPalette
     client:load
@@ -224,5 +64,12 @@ const paletteItems: PaletteItem[] = [
   />
   <main class="relative">
     <HeroSection lang={lang} />
+    <AboutSection lang={lang} />
+    <LayeredStack client:load lang={lang} layers={profile.skillLayers} />
+    <ExperienceTimeline lang={lang} />
+    <EducationSection lang={lang} />
+    <LatestPostsSection lang={lang} />
+    <ContactCards client:load lang={lang} />
   </main>
+  <Footer lang={lang} currentPath={currentPath} />
 </BaseLayout>

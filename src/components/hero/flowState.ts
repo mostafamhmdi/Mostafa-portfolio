@@ -17,6 +17,7 @@ declare global {
   interface Window {
     __heroFlow?: HeroFlowState;
     __heroFlowVideo?: HeroFlowVideoSnapshot;
+    __heroFlowBlobUrl?: string;
     __heroUiBound?: boolean;
   }
 }

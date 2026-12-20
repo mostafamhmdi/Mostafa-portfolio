@@ -73,7 +73,8 @@ html.light {
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+    /* Sections carry `scroll-mt-24`; keep scroll-padding at 0 so anchors do not double-offset. */
+    scroll-padding-top: 0px;
   }
 
   body {
@@ -316,4 +317,545 @@ html.light {
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Phase 3 — Shared architectural section header
+   (01 // ABOUT + hairline rule + display title)
+   -------------------------------------------------------------------------- */
+.section-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.section-index {
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', 'Vazirmatn', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  color: var(--accent-primary);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.section-slash {
+  color: color-mix(in srgb, var(--text-secondary) 55%, transparent);
+}
+
+.section-label {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+[dir='rtl'] .section-label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.8rem;
+}
+
+.section-rule {
+  height: 1px;
+  flex: 1 1 0%;
+  min-width: 2rem;
+  background: linear-gradient(to right, var(--border-strong), var(--border-subtle) 55%, transparent);
+}
+
+[dir='rtl'] .section-rule {
+  background: linear-gradient(to left, var(--border-strong), var(--border-subtle) 55%, transparent);
+}
+
+.section-title {
+  margin-top: 1.15rem;
+  font-size: clamp(1.85rem, 2.8vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+[dir='rtl'] .section-title {
+  line-height: 1.42;
+  letter-spacing: 0;
+}
+
+.section-lead {
+  margin-top: 0.85rem;
+  max-width: 58ch;
+  font-size: 0.975rem;
+  line-height: 1.72;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* --------------------------------------------------------------------------
+   Phase 3 — Cursor-tracked spotlight border + surface glow (LayeredStack, ContactCards)
+   Consumers set --sx / --sy (px) on pointermove.
+   -------------------------------------------------------------------------- */
+.spot-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.spot-border,
+.spot-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.spot-border {
+  padding: 1px;
+  background: radial-gradient(
+    320px circle at var(--sx, 50%) var(--sy, 50%),
+    color-mix(in srgb, var(--accent-primary) 88%, transparent),
+    color-mix(in srgb, var(--accent-primary) 28%, transparent) 38%,
+    transparent 68%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.spot-surface {
+  z-index: -1;
+  background: radial-gradient(
+    340px circle at var(--sx, 50%) var(--sy, 50%),
+    color-mix(in srgb, var(--accent-primary) 13%, transparent),
+    transparent 72%
+  );
+}
+
+.spot-card:hover .spot-border,
+.spot-card:focus-within .spot-border,
+.spot-card:hover .spot-surface,
+.spot-card:focus-within .spot-surface {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot-border,
+  .spot-surface {
+    transition: none;
+  }
+}
+
+/* Directional arrow micro-animation on contact cards (mirrored for RTL). */
+.contact-arrow {
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease;
+}
+
+.group:hover .contact-arrow,
+.group:focus-visible .contact-arrow {
+  transform: translate(2px, -2px);
+}
+
+[dir='rtl'] .group:hover .contact-arrow,
+[dir='rtl'] .group:focus-visible .contact-arrow {
+  transform: translate(-2px, -2px) scaleX(-1);
+}
+
+[dir='rtl'] .contact-arrow {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-arrow,
+  .group:hover .contact-arrow,
+  .group:focus-visible .contact-arrow {
+    transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Phase 4 — Blog archive, TOC, reading prose & dataset release modules
+   -------------------------------------------------------------------------- */
+
+/* Table of contents — active heading highlight */
+.toc-link {
+  border-inline-start-color: transparent;
+}
+
+.toc-link:hover {
+  border-inline-start-color: var(--border-strong);
+}
+
+.toc-link.is-active {
+  color: var(--accent-primary);
+  border-inline-start-color: var(--accent-primary);
+  border-start-end-radius: 0.4rem;
+  border-end-end-radius: 0.4rem;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--accent-primary) 9%, transparent),
+    transparent 78%
+  );
+}
+
+[dir='rtl'] .toc-link.is-active {
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--accent-primary) 9%, transparent),
+    transparent 78%
+  );
+}
+
+/* Article / dataset long-form prose */
+.prose-blog {
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 0.97rem;
+  line-height: 1.86;
+  overflow-wrap: break-word;
+}
+
+html[dir='rtl'] .prose-blog {
+  line-height: 2.02;
+}
+
+.prose-blog > :first-child {
+  margin-top: 0;
+}
+
+.prose-blog > :last-child {
+  margin-bottom: 0;
+}
+
+.prose-blog h2,
+.prose-blog h3,
+.prose-blog h4 {
+  color: var(--text-primary);
+  scroll-margin-top: 7rem;
+  text-wrap: balance;
+}
+
+.prose-blog h2 {
+  margin-top: 2.7rem;
+  margin-bottom: 1.05rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: clamp(1.35rem, 2.2vw, 1.72rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.028em;
+}
+
+html[dir='rtl'] .prose-blog h2 {
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+.prose-blog h3 {
+  margin-top: 2.05rem;
+  margin-bottom: 0.7rem;
+  font-size: 1.15rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+html[dir='rtl'] .prose-blog h3 {
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+.prose-blog h4 {
+  margin-top: 1.6rem;
+  margin-bottom: 0.55rem;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.prose-blog p {
+  margin: 0 0 1.2rem;
+  color: color-mix(in srgb, var(--text-primary) 88%, var(--text-secondary));
+}
+
+.prose-blog a {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
+  transition: text-decoration-color 160ms ease;
+}
+
+.prose-blog a:hover {
+  text-decoration-color: var(--accent-primary);
+}
+
+.prose-blog strong {
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+.prose-blog ul,
+.prose-blog ol {
+  margin: 0 0 1.35rem;
+  padding-inline-start: 1.45rem;
+}
+
+.prose-blog ul {
+  list-style: disc;
+}
+
+.prose-blog ol {
+  list-style: decimal;
+}
+
+.prose-blog li {
+  padding-inline-start: 0.2rem;
+  color: color-mix(in srgb, var(--text-primary) 88%, var(--text-secondary));
+}
+
+.prose-blog li + li {
+  margin-top: 0.5rem;
+}
+
+.prose-blog li::marker {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.prose-blog ol li::marker {
+  font-family: 'JetBrains Mono', 'Vazirmatn', monospace;
+  font-size: 0.84em;
+}
+
+.prose-blog li > p {
+  margin-bottom: 0.5rem;
+}
+
+.prose-blog blockquote {
+  margin: 1.8rem 0;
+  padding: 1rem 1.25rem;
+  border-inline-start: 2px solid var(--accent-primary);
+  border-start-end-radius: 0.9rem;
+  border-end-end-radius: 0.9rem;
+  background: color-mix(in srgb, var(--accent-primary) 6%, var(--bg-surface));
+  color: var(--text-secondary);
+}
+
+.prose-blog blockquote p {
+  color: var(--text-secondary);
+}
+
+.prose-blog blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prose-blog hr {
+  margin: 2.2rem 0;
+  border: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--border-strong), transparent);
+}
+
+.prose-blog img {
+  max-width: 100%;
+  height: auto;
+  margin: 1.6rem 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+}
+
+.prose-blog :not(pre) > code {
+  padding: 0.16em 0.4em;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.4rem;
+  background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+  color: var(--text-primary);
+  font-size: 0.84em;
+  white-space: break-spaces;
+}
+
+html[dir='rtl'] .prose-blog :not(pre) > code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Tables inside MDX prose */
+.prose-blog table {
+  width: 100%;
+  margin: 1.75rem 0;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.prose-blog th,
+.prose-blog td {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border-subtle);
+  text-align: start;
+  vertical-align: top;
+}
+
+.prose-blog thead th {
+  background: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.prose-blog tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--bg-surface) 55%, transparent);
+}
+
+.prose-blog tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.prose-blog tbody tr:hover {
+  background: color-mix(in srgb, var(--bg-elevated) 45%, transparent);
+}
+
+@media (max-width: 767px) {
+  .prose-blog table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+/* Code blocks — pre-hydration styling + copy frames injected on page load */
+.prose-blog pre {
+  margin: 1.65rem 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.95rem;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  tab-size: 2;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
+.code-frame {
+  margin: 1.7rem 0;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: var(--bg-surface);
+  direction: ltr;
+  text-align: left;
+  box-shadow: 0 24px 55px -42px rgba(2, 6, 23, 0.7);
+}
+
+.code-frame-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem;
+  padding-inline: 1rem 0.7rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-elevated) 55%, transparent);
+  direction: ltr;
+}
+
+.code-frame-lang {
+  font-family: 'JetBrains Mono', 'Vazirmatn', monospace;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 1.9rem;
+  padding-inline: 0.65rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.55rem;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-family: 'Plus Jakarta Sans', 'Vazirmatn', sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.code-copy-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.code-copy-btn[data-state='copied'] {
+  color: var(--accent-primary);
+  border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+}
+
+.code-copy-btn[data-state='failed'] {
+  color: var(--accent-metric);
+  border-color: color-mix(in srgb, var(--accent-metric) 45%, transparent);
+  background: color-mix(in srgb, var(--accent-metric) 8%, transparent);
+}
+
+.code-copy-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+.prose-blog .code-frame pre {
+  margin: 0;
+  padding: 1.05rem 1.25rem;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* KaTeX — display and inline math stay LTR inside RTL articles */
+.prose-blog .katex {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 1.06em;
+}
+
+.prose-blog .katex-display {
+  direction: ltr;
+  margin: 1.9rem 0;
+  padding: 1rem 0.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-block: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.prose-blog .katex-display > .katex {
+  display: block;
+  text-align: center;
+  white-space: nowrap;
 }

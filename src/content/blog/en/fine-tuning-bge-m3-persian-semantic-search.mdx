@@ -7,6 +7,17 @@ pubDate: 2026-02-10
 tags: ["Persian NLP", "BGE-M3", "Sentence Embeddings", "PyTorch", "Semantic Search"]
 readingTime: "9 min read"
 draft: false
+postType: "article"
+seoKeywords:
+  - "fine tuning BGE-M3 Persian"
+  - "Persian semantic search"
+  - "BGE-M3 sentence embeddings"
+  - "Persian embedding model tutorial"
+  - "InfoNCE loss PyTorch"
+  - "Hugging Face contrastive learning"
+  - "ریزتنظیم BGE-M3 فارسی"
+  - "جستجوی معنایی فارسی"
+  - "مدل تعبیه جمله فارسی"
 ---
 
 Persian semantic search is easy to demo and hard to make reliable. A multilingual embedding model will happily return neighbors for a Persian query, but those neighbors often share topic words without capturing the actual intent, or they scatter paraphrases of the same sentence across the vector space. The fix is not a new architecture from scratch. It is a focused fine-tuning pass on BGE-M3 with Persian training pairs, a clean contrastive objective, and an evaluation loop that reflects real retrieval.

@@ -1,0 +1,198 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  labels: {
+    title: string;
+    toggle: string;
+  };
+  locale: string;
+}
+
+const { headings, labels, locale } = Astro.props;
+const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{
+  items.length > 0 && (
+    <div data-toc-scope lang={locale}>
+      <details
+        data-toc-mobile
+        class="group mb-8 rounded-2xl border border-border-subtle bg-bg-surface/70 lg:hidden"
+      >
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-[13px] font-semibold text-text-primary [&::-webkit-details-marker]:hidden">
+          <span class="inline-flex items-center gap-2.5">
+            <span class="grid h-7 w-7 place-items-center rounded-lg border border-border-subtle bg-bg-primary/50 text-accent-primary">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-3.5 w-3.5">
+                <path
+                  d="M4 5.5h12M4 10h8.5M4 14.5h10.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <span>
+              {labels.toggle}
+              <span dir="ltr" class="ms-2 font-mono text-[10px] font-medium text-text-secondary">
+                ({String(items.length).padStart(2, '0')})
+              </span>
+            </span>
+          </span>
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden="true"
+            class="h-4 w-4 text-text-secondary transition-transform duration-200 group-open:rotate-180"
+          >
+            <path
+              d="m5.5 7.5 4.5 4.5 4.5-4.5"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </summary>
+        <nav aria-label={labels.title} class="border-t border-border-subtle px-4 py-3">
+          <ul class="space-y-0.5">
+            {items.map((heading) => (
+              <li>
+                <a
+                  href={`#${heading.slug}`}
+                  data-toc-link
+                  data-toc-target={heading.slug}
+                  data-toc-depth={heading.depth}
+                  class:list={[
+                    'toc-link block border-s-2 border-transparent py-1.5 text-[12.5px] leading-relaxed text-text-secondary transition-colors hover:text-text-primary',
+                    heading.depth === 2 ? 'ps-3 font-medium' : 'ps-6 text-[12px]',
+                  ]}
+                >
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </details>
+
+      <aside class="hidden lg:block" data-toc-desktop>
+        <div class="sticky top-28">
+          <div class="rounded-2xl border border-border-subtle bg-bg-surface/55 p-5 backdrop-blur-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-accent-primary shadow-[0_0_10px_var(--accent-primary)]" />
+              <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-primary rtl:tracking-normal">
+                {labels.title}
+              </p>
+            </div>
+            <nav aria-label={labels.title} class="mt-4">
+              <ul class="space-y-0.5">
+                {items.map((heading) => (
+                  <li>
+                    <a
+                      href={`#${heading.slug}`}
+                      data-toc-link
+                      data-toc-target={heading.slug}
+                      data-toc-depth={heading.depth}
+                      class:list={[
+                        'toc-link block border-s-2 border-transparent py-1.5 text-[12.5px] leading-relaxed text-text-secondary transition-colors hover:text-text-primary',
+                        heading.depth === 2 ? 'ps-3 font-medium' : 'ps-6 text-[12px]',
+                      ]}
+                    >
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </aside>
+    </div>
+  )
+}
+
+<script>
+  type TocWindow = Window & { __tocCleanup?: () => void };
+
+  function initToc() {
+    const win = window as TocWindow;
+    win.__tocCleanup?.();
+    win.__tocCleanup = undefined;
+
+    const scope = document.querySelector<HTMLElement>('[data-toc-scope]');
+    if (!scope) return;
+
+    const links = Array.from(scope.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    const seen = new Set<string>();
+    const headings: { id: string; el: HTMLElement }[] = [];
+    for (const link of links) {
+      const id = link.dataset.tocTarget;
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const el = document.getElementById(id);
+      if (el) headings.push({ id, el });
+    }
+    if (headings.length === 0) return;
+
+    let frame = 0;
+    let cleanup = () => {};
+
+    const setActive = (activeId: string) => {
+      for (const link of links) {
+        const active = link.dataset.tocTarget === activeId;
+        link.classList.toggle('is-active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    const update = () => {
+      frame = 0;
+      if (!scope.isConnected) {
+        cleanup();
+        return;
+      }
+      const offset = 144;
+      let current = headings[0].id;
+      for (const heading of headings) {
+        if (heading.el.getBoundingClientRect().top <= offset) current = heading.id;
+        else break;
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    cleanup = () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+      if (win.__tocCleanup === cleanup) win.__tocCleanup = undefined;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    win.__tocCleanup = cleanup;
+
+    for (const link of scope.querySelectorAll<HTMLAnchorElement>('details [data-toc-link]')) {
+      link.addEventListener('click', () => {
+        const details = link.closest('details');
+        if (details) details.open = false;
+      });
+    }
+
+    update();
+  }
+
+  document.addEventListener('astro:page-load', initToc);
+  if (document.readyState !== 'loading') initToc();
+  else document.addEventListener('DOMContentLoaded', initToc, { once: true });
+</script>

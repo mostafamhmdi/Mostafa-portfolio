@@ -15,7 +15,7 @@ interface StagePalette {
   studioDeep: RGB;
 }
 
-const VIDEO_SRC = '/media/hero-flow.mp4';
+const VIDEO_ENDPOINT = '/media/hero-flow.mp4';
 const STUDIO_BG = '#090D16';
 const FOCAL_Y = 0.35;
 const CANVAS_OVERSCAN = 1.08;
@@ -389,6 +389,15 @@ export default function InteractiveFlowStage() {
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
+    video.disablePictureInPicture = true;
+    try {
+      const controlsList = (video as HTMLVideoElement & { controlsList?: DOMTokenList }).controlsList;
+      controlsList?.add('nodownload', 'noplaybackrate');
+    } catch {
+      // controlsList is unavailable on very old engines; the video has no controls anyway.
+    }
+
+    let disposed = false;
 
     function switchToFallback() {
       if (mode === 'fallback') return;
@@ -402,6 +411,49 @@ export default function InteractiveFlowStage() {
     function handleVideoError() {
       window.clearTimeout(failTimer);
       switchToFallback();
+    }
+
+    function handleEnded() {
+      if (!running) return;
+      // Fallback only — `loop` normally handles wrap-around without reloading the media element.
+      try {
+        video!.currentTime = 0;
+      } catch {
+        // Ignore seek errors if the element is being torn down.
+      }
+      void video!.play().catch(() => {});
+    }
+
+    // Fetch the portrait video once per session into an in-memory Blob URL. Looping a
+    // blob-backed element never issues fresh 206 range requests to the server, which
+    // avoids download-manager hijacks (e.g. IDM) and micro-stutters at loop points.
+    function attachBlobUrl(blobUrl: string) {
+      if (disposed) return;
+      if (video!.getAttribute('src') !== blobUrl) {
+        video!.src = blobUrl;
+      }
+    }
+
+    async function ensureVideoSource() {
+      const cached = window.__heroFlowBlobUrl;
+      if (cached) {
+        attachBlobUrl(cached);
+        return;
+      }
+      try {
+        const response = await fetch(VIDEO_ENDPOINT);
+        if (!response.ok) throw new Error(`Hero video request failed: ${response.status}`);
+        const blob = await response.blob();
+        if (!window.__heroFlowBlobUrl) {
+          window.__heroFlowBlobUrl = URL.createObjectURL(blob);
+        }
+        attachBlobUrl(window.__heroFlowBlobUrl);
+      } catch {
+        if (!disposed) {
+          window.clearTimeout(failTimer);
+          switchToFallback();
+        }
+      }
     }
 
     function applyPendingSeek() {
@@ -443,10 +495,13 @@ export default function InteractiveFlowStage() {
     video.addEventListener('loadeddata', handleVideoReady);
     video.addEventListener('canplay', handleVideoReady);
     video.addEventListener('seeked', handleSeeked);
+    video.addEventListener('ended', handleEnded);
 
     failTimer = window.setTimeout(() => {
       if (!videoUsable) switchToFallback();
-    }, 4500);
+    }, 9000);
+
+    void ensureVideoSource();
 
     // ------------------------------------------------------------------
     // Window pointer tracking (active anywhere over the hero, clamped to its rect)
@@ -570,6 +625,7 @@ export default function InteractiveFlowStage() {
     if (video.readyState >= 2) handleVideoReady();
 
     return () => {
+      disposed = true;
       running = false;
       if (rafId) window.cancelAnimationFrame(rafId);
       window.clearTimeout(failTimer);
@@ -591,6 +647,7 @@ export default function InteractiveFlowStage() {
       video.removeEventListener('loadeddata', handleVideoReady);
       video.removeEventListener('canplay', handleVideoReady);
       video.removeEventListener('seeked', handleSeeked);
+      video.removeEventListener('ended', handleEnded);
       if (!video.paused) video.pause();
     };
   }, []);
@@ -607,15 +664,17 @@ export default function InteractiveFlowStage() {
       <div ref={stageRef} data-flow-stage className="absolute inset-0 will-change-transform">
         <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
 
-        {/* Hidden decoder source drawn onto the canvas each frame. */}
+        {/* Hidden decoder source drawn onto the canvas each frame. The `blob:` source is
+            assigned once per session in the effect above to avoid repeat range requests. */}
         <video
           ref={videoRef}
-          src={VIDEO_SRC}
           muted
           loop
           playsInline
           autoPlay
           preload="auto"
+          controlsList="nodownload noplaybackrate"
+          disablePictureInPicture
           tabIndex={-1}
           aria-hidden="true"
           className="pointer-events-none absolute left-0 top-0 h-px w-px opacity-0"

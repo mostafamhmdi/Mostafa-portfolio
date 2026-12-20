@@ -15,10 +15,18 @@ interface NavbarProps {
   switchHref: string;
   brandName: string;
   copy: LangUi;
+  /** Current localized pathname; used for active route highlight before hydration. */
+  currentPath?: string;
 }
 
-const SECTION_IDS = ['about', 'experience', 'projects', 'datasets', 'blog', 'contact'] as const;
+const SECTION_IDS = ['about', 'stack', 'experience', 'education', 'writing', 'contact'] as const;
 type SectionId = (typeof SECTION_IDS)[number];
+
+function normalizePathname(value: string): string {
+  if (!value) return '/';
+  const withSlash = value.endsWith('/') ? value : `${value}/`;
+  return withSlash.replace(/\/{2,}/g, '/');
+}
 
 function SignalMark() {
   return (
@@ -46,9 +54,22 @@ function SignalMark() {
   );
 }
 
-export default function Navbar({ lang, dir, alternateLang, switchHref, brandName, copy }: NavbarProps) {
+export default function Navbar({
+  lang,
+  dir,
+  alternateLang,
+  switchHref,
+  brandName,
+  copy,
+  currentPath,
+}: NavbarProps) {
+  const homeHref = `/${lang}/`;
+  const blogHref = `/${lang}/blog/`;
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<SectionId | null>(null);
+  const [pathname, setPathname] = useState(() =>
+    normalizePathname(currentPath ?? `/${lang}/`),
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [isMac, setIsMac] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -59,13 +80,25 @@ export default function Navbar({ lang, dir, alternateLang, switchHref, brandName
   const drawerRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
 
-  const navLinks: { id: SectionId; label: string }[] = [
-    { id: 'about', label: copy.nav.about },
-    { id: 'experience', label: copy.nav.experience },
-    { id: 'projects', label: copy.nav.projects },
-    { id: 'datasets', label: copy.nav.datasets },
-    { id: 'blog', label: copy.nav.blog },
-    { id: 'contact', label: copy.nav.contact },
+  const isHomeRoute = pathname === homeHref;
+  const isBlogRoute = pathname === blogHref || pathname.startsWith(blogHref);
+
+  type NavLink = {
+    id: SectionId | 'blog';
+    label: string;
+    kind: 'section' | 'route';
+    href: string;
+    active: boolean;
+    meta: string;
+  };
+
+  const navLinks: NavLink[] = [
+    { id: 'about', label: copy.nav.about, kind: 'section', href: isHomeRoute ? '#about' : `${homeHref}#about`, active: isHomeRoute && activeId === 'about', meta: '#about' },
+    { id: 'stack', label: copy.nav.stack, kind: 'section', href: isHomeRoute ? '#stack' : `${homeHref}#stack`, active: isHomeRoute && activeId === 'stack', meta: '#stack' },
+    { id: 'experience', label: copy.nav.experience, kind: 'section', href: isHomeRoute ? '#experience' : `${homeHref}#experience`, active: isHomeRoute && activeId === 'experience', meta: '#experience' },
+    { id: 'education', label: copy.nav.education, kind: 'section', href: isHomeRoute ? '#education' : `${homeHref}#education`, active: isHomeRoute && activeId === 'education', meta: '#education' },
+    { id: 'blog', label: copy.nav.blog, kind: 'route', href: blogHref, active: isBlogRoute, meta: `/${lang}/blog/` },
+    { id: 'contact', label: copy.nav.contact, kind: 'section', href: isHomeRoute ? '#contact' : `${homeHref}#contact`, active: isHomeRoute && activeId === 'contact', meta: '#contact' },
   ];
 
   useBodyScrollLock(menuOpen);
@@ -76,13 +109,29 @@ export default function Navbar({ lang, dir, alternateLang, switchHref, brandName
     setIsMac(/Mac|iPhone|iPad|iPod/i.test(agent));
   }, []);
 
-  // Scroll elevation + active section highlight.
+  // Keep active-route state in sync with Astro ClientRouter navigations.
+  useEffect(() => {
+    const syncPathname = () => setPathname(normalizePathname(window.location.pathname));
+    syncPathname();
+    document.addEventListener('astro:page-load', syncPathname);
+    window.addEventListener('popstate', syncPathname);
+    return () => {
+      document.removeEventListener('astro:page-load', syncPathname);
+      window.removeEventListener('popstate', syncPathname);
+    };
+  }, []);
+
+  // Scroll elevation + active section highlight (home route only).
   useEffect(() => {
     let raf = 0;
     const update = () => {
       // Ignore detached instances left behind by Astro view transitions.
       if (headerRef.current && !headerRef.current.isConnected) return;
       setScrolled(window.scrollY > 12);
+      if (pathname !== homeHref) {
+        setActiveId((prev) => (prev === null ? prev : null));
+        return;
+      }
       let current: SectionId | null = null;
       const offset = 132;
       for (const id of SECTION_IDS) {
@@ -107,7 +156,7 @@ export default function Navbar({ lang, dir, alternateLang, switchHref, brandName
       window.removeEventListener('resize', onScroll);
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [homeHref, pathname]);
 
   // Close the drawer if the command palette opens.
   useEffect(() => {
@@ -157,7 +206,6 @@ export default function Navbar({ lang, dir, alternateLang, switchHref, brandName
   const closeDrawer = useCallback(() => setMenuOpen(false), []);
 
   const offscreenX = dir === 'ltr' ? '100%' : '-100%';
-  const homeHref = `/${lang}/`;
 
   return (
     <>
@@ -186,17 +234,20 @@ export default function Navbar({ lang, dir, alternateLang, switchHref, brandName
               </span>
             </a>
 
-            {/* Center: localized section links */}
+            {/* Center: localized section links + blog archive */}
             <nav aria-label={copy.nav.primaryLabel} className="hidden items-center gap-0.5 lg:flex">
               {navLinks.map((link) => {
-                const isActive = activeId === link.id;
+                const isActive = link.active;
                 return (
                   <a
                     key={link.id}
-                    href={`#${link.id}`}
-                    onClick={() => setActiveId(link.id)}
-                    aria-current={isActive ? 'location' : undefined}
-                    className={`relative rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors ${
+                    href={link.href}
+                    data-nav-link={link.id}
+                    onClick={() => {
+                      if (link.kind === 'section') setActiveId(link.id as SectionId);
+                    }}
+                    aria-current={isActive ? (link.kind === 'route' ? 'page' : 'location') : undefined}
+                    className={`relative rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors xl:px-3 xl:text-[13.5px] ${
                       isActive ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
                     }`}
                   >
@@ -319,16 +370,22 @@ export default function Navbar({ lang, dir, alternateLang, switchHref, brandName
                     {navLinks.map((link) => (
                       <a
                         key={link.id}
-                        href={`#${link.id}`}
+                        href={link.href}
+                        data-nav-link={link.id}
+                        aria-current={
+                          link.active ? (link.kind === 'route' ? 'page' : 'location') : undefined
+                        }
                         onClick={() => {
-                          setActiveId(link.id);
+                          if (link.kind === 'section') setActiveId(link.id as SectionId);
                           setMenuOpen(false);
                         }}
-                        className="flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-[15px] font-medium text-text-primary transition-colors hover:bg-bg-elevated/80"
+                        className={`flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-[15px] font-medium transition-colors hover:bg-bg-elevated/80 ${
+                          link.active ? 'bg-accent-primary/10 text-accent-primary' : 'text-text-primary'
+                        }`}
                       >
                         <span>{link.label}</span>
                         <span dir="ltr" className="font-mono text-[10px] text-text-secondary/55">
-                          #{link.id}
+                          {link.meta}
                         </span>
                       </a>
                     ))}

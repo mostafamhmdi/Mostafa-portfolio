@@ -34,9 +34,19 @@ const textSideGradient = dir === 'rtl' ? 'bg-gradient-to-l' : 'bg-gradient-to-r'
       class:list={[
         'absolute inset-0 hidden dark:block',
         textSideGradient,
-        'from-[#07090F]/90 via-[#07090F]/45 via-40% to-transparent',
+        'from-[#07090F]/95 via-[#07090F]/74 via-46% to-[#07090F]/30 sm:via-[#07090F]/62 sm:via-36% sm:to-transparent sm:to-78%',
       ]}
       data-scrim="dark"
+    >
+    </div>
+    <!-- Dark mode: extra localized halo directly behind the foreground copy column -->
+    <div
+      class:list={[
+        'absolute inset-y-0 start-0 hidden w-[92%] dark:block sm:w-[64%]',
+        textSideGradient,
+        'from-[#07090F]/82 via-60% via-[#07090F]/42 to-transparent sm:via-50% sm:via-[#07090F]/32',
+      ]}
+      data-scrim-halo="dark"
     >
     </div>
     <div class="absolute inset-x-0 bottom-0 hidden h-56 bg-gradient-to-t from-bg-primary via-bg-primary/55 to-transparent dark:block">
@@ -47,9 +57,19 @@ const textSideGradient = dir === 'rtl' ? 'bg-gradient-to-l' : 'bg-gradient-to-r'
       class:list={[
         'absolute inset-0 block dark:hidden',
         textSideGradient,
-        'from-[#F8FAFC]/94 via-[#F8FAFC]/58 via-28% to-[#F8FAFC]/8 to-60%',
+        'from-[#F8FAFC]/96 via-[#F8FAFC]/74 via-46% to-[#F8FAFC]/20 sm:via-[#F8FAFC]/66 sm:via-30% sm:to-[#F8FAFC]/6 sm:to-58%',
       ]}
       data-scrim="light"
+    >
+    </div>
+    <!-- Light mode: extra localized halo directly behind the foreground copy column -->
+    <div
+      class:list={[
+        'absolute inset-y-0 start-0 block w-[92%] dark:hidden sm:w-[64%]',
+        textSideGradient,
+        'from-[#F8FAFC]/85 via-60% via-[#F8FAFC]/45 to-transparent sm:via-50% sm:via-[#F8FAFC]/38',
+      ]}
+      data-scrim-halo="light"
     >
     </div>
     <div class="absolute inset-x-0 bottom-0 block h-48 bg-gradient-to-t from-bg-primary via-bg-primary/55 to-transparent dark:hidden">
@@ -72,11 +92,11 @@ const textSideGradient = dir === 'rtl' ? 'bg-gradient-to-l' : 'bg-gradient-to-r'
             {profile.name[lang]}
           </h1>
 
-          <p class="mt-5 max-w-2xl text-pretty text-[17px] font-medium leading-snug text-text-primary/85 sm:text-lg lg:text-xl">
+          <p class="hero-role mt-5 max-w-2xl text-pretty text-[17px] font-medium leading-snug text-text-primary/90 sm:text-lg lg:text-xl">
             {t.hero.role}
           </p>
 
-          <p class="mt-4 max-w-[54ch] text-pretty text-[15px] leading-relaxed text-text-secondary lg:text-base">
+          <p class="hero-pitch mt-4 max-w-[54ch] text-pretty text-[15px] font-medium leading-relaxed text-text-secondary lg:text-base">
             {t.hero.pitch}
           </p>
 
@@ -190,6 +210,31 @@ const textSideGradient = dir === 'rtl' ? 'bg-gradient-to-l' : 'bg-gradient-to-r'
   :global(html[dir='rtl']) .hero-headline {
     line-height: 1.18;
     letter-spacing: 0;
+  }
+
+  /* Subtle halo keeps the subtitle and pitch razor-sharp over bright portrait areas. */
+  .hero-role {
+    text-shadow:
+      0 0 2px rgba(248, 250, 252, 0.85),
+      0 1px 16px rgba(248, 250, 252, 0.9);
+  }
+
+  .hero-pitch {
+    text-shadow:
+      0 0 2px rgba(248, 250, 252, 0.95),
+      0 1px 14px rgba(248, 250, 252, 0.95);
+  }
+
+  :global(.dark) .hero-role {
+    text-shadow:
+      0 0 2px rgba(7, 9, 15, 0.75),
+      0 1px 18px rgba(7, 9, 15, 0.9);
+  }
+
+  :global(.dark) .hero-pitch {
+    text-shadow:
+      0 0 2px rgba(7, 9, 15, 0.85),
+      0 1px 14px rgba(7, 9, 15, 0.95);
   }
 
   .hero-play-toggle[data-playing='true'] .icon-play {
