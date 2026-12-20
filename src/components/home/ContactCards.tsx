@@ -192,7 +192,7 @@ export default function ContactCards({ lang }: ContactCardsProps) {
         <header className="max-w-3xl" data-section-header>
           <div className="section-eyebrow">
             <span dir="ltr" className="section-index">
-              06<span className="section-slash"> //</span>
+              07<span className="section-slash"> //</span>
             </span>
             <span className="section-label">{section.eyebrow}</span>
             <span className="section-rule" aria-hidden="true" />

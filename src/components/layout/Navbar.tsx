@@ -19,7 +19,7 @@ interface NavbarProps {
   currentPath?: string;
 }
 
-const SECTION_IDS = ['about', 'stack', 'experience', 'education', 'writing', 'contact'] as const;
+const SECTION_IDS = ['about', 'stack', 'experience', 'projects', 'education', 'writing', 'contact'] as const;
 type SectionId = (typeof SECTION_IDS)[number];
 
 function normalizePathname(value: string): string {
@@ -65,6 +65,7 @@ export default function Navbar({
 }: NavbarProps) {
   const homeHref = `/${lang}/`;
   const blogHref = `/${lang}/blog/`;
+  const projectsHref = `/${lang}/projects/`;
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<SectionId | null>(null);
   const [pathname, setPathname] = useState(() =>
@@ -82,6 +83,7 @@ export default function Navbar({
 
   const isHomeRoute = pathname === homeHref;
   const isBlogRoute = pathname === blogHref || pathname.startsWith(blogHref);
+  const isProjectsRoute = pathname === projectsHref || pathname.startsWith(projectsHref);
 
   type NavLink = {
     id: SectionId | 'blog';
@@ -96,6 +98,7 @@ export default function Navbar({
     { id: 'about', label: copy.nav.about, kind: 'section', href: isHomeRoute ? '#about' : `${homeHref}#about`, active: isHomeRoute && activeId === 'about', meta: '#about' },
     { id: 'stack', label: copy.nav.stack, kind: 'section', href: isHomeRoute ? '#stack' : `${homeHref}#stack`, active: isHomeRoute && activeId === 'stack', meta: '#stack' },
     { id: 'experience', label: copy.nav.experience, kind: 'section', href: isHomeRoute ? '#experience' : `${homeHref}#experience`, active: isHomeRoute && activeId === 'experience', meta: '#experience' },
+    { id: 'projects', label: copy.nav.projects, kind: 'route', href: projectsHref, active: isProjectsRoute || (isHomeRoute && activeId === 'projects'), meta: `/${lang}/projects/` },
     { id: 'education', label: copy.nav.education, kind: 'section', href: isHomeRoute ? '#education' : `${homeHref}#education`, active: isHomeRoute && activeId === 'education', meta: '#education' },
     { id: 'blog', label: copy.nav.blog, kind: 'route', href: blogHref, active: isBlogRoute, meta: `/${lang}/blog/` },
     { id: 'contact', label: copy.nav.contact, kind: 'section', href: isHomeRoute ? '#contact' : `${homeHref}#contact`, active: isHomeRoute && activeId === 'contact', meta: '#contact' },
@@ -246,7 +249,9 @@ export default function Navbar({
                     onClick={() => {
                       if (link.kind === 'section') setActiveId(link.id as SectionId);
                     }}
-                    aria-current={isActive ? (link.kind === 'route' ? 'page' : 'location') : undefined}
+                    aria-current={
+                      isActive ? (link.kind === 'route' && !isHomeRoute ? 'page' : 'location') : undefined
+                    }
                     className={`relative rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors xl:px-3 xl:text-[13.5px] ${
                       isActive ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
                     }`}
@@ -373,7 +378,11 @@ export default function Navbar({
                         href={link.href}
                         data-nav-link={link.id}
                         aria-current={
-                          link.active ? (link.kind === 'route' ? 'page' : 'location') : undefined
+                          link.active
+                            ? link.kind === 'route' && !isHomeRoute
+                              ? 'page'
+                              : 'location'
+                            : undefined
                         }
                         onClick={() => {
                           if (link.kind === 'section') setActiveId(link.id as SectionId);

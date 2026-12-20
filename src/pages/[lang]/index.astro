@@ -6,6 +6,7 @@ import HeroSection from '../../components/hero/HeroSection.astro';
 import AboutSection from '../../components/home/AboutSection.astro';
 import LayeredStack from '../../components/home/LayeredStack';
 import ExperienceTimeline from '../../components/home/ExperienceTimeline.astro';
+import FeaturedProjectsSection from '../../components/home/FeaturedProjectsSection.astro';
 import EducationSection from '../../components/home/EducationSection.astro';
 import LatestPostsSection from '../../components/home/LatestPostsSection.astro';
 import ContactCards from '../../components/home/ContactCards';
@@ -67,6 +68,7 @@ const paletteItems = await buildPaletteItems(lang, { isHome: true, switchHref })
     <AboutSection lang={lang} />
     <LayeredStack client:load lang={lang} layers={profile.skillLayers} />
     <ExperienceTimeline lang={lang} />
+    <FeaturedProjectsSection lang={lang} />
     <EducationSection lang={lang} />
     <LatestPostsSection lang={lang} />
     <ContactCards client:load lang={lang} />

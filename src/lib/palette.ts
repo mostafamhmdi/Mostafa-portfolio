@@ -3,6 +3,7 @@ import type { PaletteItem } from '../components/layout/types';
 import { contacts } from '../data/profile';
 import { ui } from '../i18n/ui';
 import { blogIndexPath, blogPostPath, getPublishedPosts } from './blog';
+import { projectPath } from './projects';
 import type { Lang } from '../i18n/config';
 
 interface PaletteOptions {
@@ -48,6 +49,15 @@ export async function buildPaletteItems(
       href: anchor('experience'),
       icon: 'section',
       keywords: 'experience career work timeline irandoc quera تجربه کار حرفه‌ای سابقه',
+    },
+    {
+      id: 'section-projects',
+      group: 'sections',
+      title: t.nav.projects,
+      subtitle: t.palette.sectionSubtitles.projects,
+      href: anchor('projects'),
+      icon: 'project',
+      keywords: 'projects case studies portfolio selected work پروژه‌ها مطالعه موردی نمونه‌کار',
     },
     {
       id: 'section-education',
@@ -161,7 +171,7 @@ export async function buildPaletteItems(
     title: entry.data.title,
     subtitle: entry.data.tagline,
     meta: `${t.palette.categories[entry.data.category]} · ${entry.data.year}`,
-    href: anchor('projects'),
+    href: projectPath(lang, entry.data.slugKey),
     icon: 'project',
     keywords: `${entry.data.slugKey} ${entry.data.category} ${entry.data.year} ${entry.data.stack.join(' ')} project پروژه`,
   }));

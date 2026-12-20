@@ -15,10 +15,12 @@ const f = t.footer;
 
 const homeHref = `/${lang}/`;
 const blogHref = `/${lang}/blog/`;
+const projectsHref = `/${lang}/projects/`;
 const rawPath = currentPath ?? Astro.url.pathname;
 const normalizedPath = `${rawPath.replace(/\/+$/, '')}/`;
 const isHome = normalizedPath === homeHref;
 const isBlog = normalizedPath === blogHref || normalizedPath.startsWith(blogHref);
+const isProjects = normalizedPath === projectsHref || normalizedPath.startsWith(projectsHref);
 const sectionHref = (id: string) => (isHome ? `#${id}` : `${homeHref}#${id}`);
 
 const links = [
@@ -26,8 +28,8 @@ const links = [
   { key: 'about', href: sectionHref('about'), label: f.links.about, active: false },
   { key: 'stack', href: sectionHref('stack'), label: f.links.stack, active: false },
   { key: 'experience', href: sectionHref('experience'), label: f.links.experience, active: false },
+  { key: 'projects', href: projectsHref, label: f.links.projects, active: isProjects },
   { key: 'education', href: sectionHref('education'), label: f.links.education, active: false },
-  { key: 'writing', href: sectionHref('writing'), label: f.links.writing, active: false },
   { key: 'blog', href: blogHref, label: f.links.blog, active: isBlog },
   { key: 'contact', href: sectionHref('contact'), label: f.links.contact, active: false },
 ];

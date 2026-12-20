@@ -1,0 +1,676 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Navbar from '../../../components/layout/Navbar';
+import CommandPalette from '../../../components/layout/CommandPalette';
+import Footer from '../../../components/layout/Footer.astro';
+import MediaGallery from '../../../components/showcase/MediaGallery';
+import { getAlternateLang, getDirection } from '../../../i18n/config';
+import { ui } from '../../../i18n/ui';
+import profile, { contacts } from '../../../data/profile';
+import { firstUsableUrl, uniqueStrings } from '../../../lib/blog';
+import {
+  getProjectTranslation,
+  getProjects,
+  projectPath,
+  projectsIndexPath,
+} from '../../../lib/projects';
+import { buildPaletteItems } from '../../../lib/palette';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects');
+  return entries.map((entry) => ({
+    params: { lang: entry.data.lang, slug: entry.data.slugKey },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+const lang = data.lang;
+const dir = getDirection(lang);
+const t = ui[lang];
+const copy = t.projects.archive;
+const postCopy = t.projects.post;
+const codeCopy = t.blog.post;
+const alternateLang = getAlternateLang(lang);
+const currentPath = projectPath(lang, data.slugKey);
+
+const site = Astro.site ?? new URL('https://mostafamohammadi.ir');
+const canonicalURL = new URL(currentPath, site);
+const categoryLabel = copy.categories[data.category];
+
+const projects = await getProjects(lang);
+const projectIndex = projects.findIndex((item) => item.data.slugKey === data.slugKey);
+const previous = projectIndex > 0 ? projects[projectIndex - 1] : undefined;
+const next =
+  projectIndex >= 0 && projectIndex < projects.length - 1
+    ? projects[projectIndex + 1]
+    : undefined;
+
+const translation = await getProjectTranslation(data.slugKey, alternateLang);
+const switchHref = translation
+  ? projectPath(alternateLang, translation.data.slugKey)
+  : projectsIndexPath(alternateLang);
+
+const siblingEntries = await getCollection(
+  'projects',
+  (item) => item.data.slugKey === data.slugKey,
+);
+const enSibling = siblingEntries.find((item) => item.data.lang === 'en');
+const faSibling = siblingEntries.find((item) => item.data.lang === 'fa');
+const alternateUrls = {
+  en: enSibling ? new URL(projectPath('en', data.slugKey), site).href : undefined,
+  fa: faSibling ? new URL(projectPath('fa', data.slugKey), site).href : undefined,
+  xDefault: enSibling
+    ? new URL(projectPath('en', data.slugKey), site).href
+    : faSibling
+      ? new URL(projectPath('fa', data.slugKey), site).href
+      : canonicalURL.href,
+};
+
+const keywords = uniqueStrings([
+  data.title,
+  data.category,
+  categoryLabel,
+  data.year,
+  ...data.stack,
+]);
+const pageTitle = `${data.title} — ${profile.name[lang]}`;
+
+const actionLinks = [
+  { key: 'repo', label: postCopy.repo, href: firstUsableUrl(data.repoUrl) },
+  { key: 'huggingface', label: postCopy.huggingface, href: firstUsableUrl(data.huggingfaceUrl) },
+  { key: 'live', label: postCopy.live, href: firstUsableUrl(data.liveUrl) },
+].flatMap<{ key: string; label: string; href: string }>((item) =>
+  item.href ? [{ key: item.key, label: item.label, href: item.href }] : [],
+);
+
+const paletteItems = await buildPaletteItems(lang, { isHome: false, switchHref });
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: postCopy.home,
+      item: new URL(`/${lang}/`, site).href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: postCopy.projectsCrumb,
+      item: new URL(projectsIndexPath(lang), site).href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: data.title,
+      item: canonicalURL.href,
+    },
+  ],
+};
+
+const toJsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+const pad = (value: number) => String(value).padStart(2, '0');
+---
+
+<BaseLayout
+  lang={lang}
+  title={pageTitle}
+  description={data.summary}
+  canonicalPath={currentPath}
+  ogType="article"
+  keywords={keywords}
+  articleMeta={{
+    section: categoryLabel,
+    tags: data.stack,
+  }}
+  alternateUrls={alternateUrls}
+>
+  <Fragment slot="head">
+    <script
+      is:inline
+      type="application/ld+json"
+      data-jsonld="breadcrumb"
+      set:html={toJsonLd(breadcrumbJsonLd)}
+    />
+  </Fragment>
+
+  <Navbar
+    client:load
+    lang={lang}
+    dir={dir}
+    alternateLang={alternateLang}
+    switchHref={switchHref}
+    brandName={profile.name[lang]}
+    copy={t}
+    currentPath={currentPath}
+  />
+  <CommandPalette
+    client:load
+    lang={lang}
+    dir={dir}
+    items={paletteItems}
+    labels={t.palette}
+    switchHref={switchHref}
+    email={contacts.email}
+  />
+
+  <main
+    id="top"
+    class="relative"
+    data-project-slug={data.slugKey}
+    data-project-category={data.category}
+  >
+    <article>
+      <header class="relative isolate overflow-hidden border-b border-border-subtle pb-12 pt-28 sm:pb-14 sm:pt-32">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 -z-10 opacity-35 [mask-image:linear-gradient(to_bottom,black,transparent_82%)]"
+          style="background-image: linear-gradient(to right, var(--border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px); background-size: 72px 72px;"
+        >
+        </div>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute -top-32 start-[-8%] -z-10 h-[22rem] w-[36rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent-primary)_13%,transparent),transparent)] blur-2xl"
+        >
+        </div>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute -top-24 end-[-6%] -z-10 h-[18rem] w-[28rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent-metric)_10%,transparent),transparent)] blur-2xl"
+        >
+        </div>
+
+        <div class="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <nav
+              aria-label="Breadcrumb"
+              data-breadcrumb
+              class="flex min-w-0 flex-wrap items-center gap-2 text-[12px] text-text-secondary"
+            >
+              <a href={`/${lang}/`} class="transition-colors hover:text-text-primary">
+                {postCopy.home}
+              </a>
+              <span aria-hidden="true" class="text-text-secondary/40">/</span>
+              <a
+                href={projectsIndexPath(lang)}
+                class="transition-colors hover:text-text-primary"
+              >
+                {postCopy.projectsCrumb}
+              </a>
+              <span aria-hidden="true" class="text-text-secondary/40">/</span>
+              <span
+                dir="auto"
+                aria-current="page"
+                class="max-w-[14rem] truncate text-text-secondary/75 sm:max-w-[24rem]"
+              >
+                {data.title}
+              </span>
+            </nav>
+
+            {
+              translation && (
+                <a
+                  href={switchHref}
+                  hreflang={alternateLang}
+                  lang={alternateLang}
+                  data-locale-switch
+                  data-target-lang={alternateLang}
+                  aria-label={postCopy.languageSwitchLabel}
+                  class="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border border-border-subtle bg-bg-surface/70 px-3 text-[12px] font-semibold text-text-secondary transition-[border-color,background-color,color] duration-200 hover:border-accent-primary/45 hover:bg-bg-elevated/60 hover:text-accent-primary"
+                >
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-3.5 w-3.5">
+                    <circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.5" />
+                    <path
+                      d="M3.8 10h12.4M10 3.5c1.8 1.8 2.8 4 2.8 6.5s-1 4.7-2.8 6.5c-1.8-1.8-2.8-4-2.8-6.5s1-4.7 2.8-6.5Z"
+                      stroke="currentColor"
+                      stroke-width="1.35"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>{postCopy.languageSwitch}</span>
+                </a>
+              )
+            }
+          </div>
+
+          <div class="mt-8 max-w-5xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-accent-primary/30 bg-accent-primary/10 px-2.5 py-1 text-[10.5px] font-semibold text-accent-primary">
+                <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-accent-primary" />
+                {categoryLabel}
+              </span>
+              <span
+                dir="ltr"
+                data-project-year
+                class="inline-flex items-center rounded-full border border-border-subtle bg-bg-primary/45 px-2.5 py-1 font-mono text-[10.5px] font-semibold text-text-secondary"
+              >
+                {data.year}
+              </span>
+              {
+                data.featured && (
+                  <span class="inline-flex items-center rounded-full border border-accent-metric/35 bg-accent-metric/10 px-2.5 py-1 text-[10px] font-semibold text-accent-metric">
+                    {t.sections.projects.flagshipBadge}
+                  </span>
+                )
+              }
+            </div>
+
+            <h1 class="mt-5 text-[clamp(2rem,4.2vw,3.5rem)] font-bold leading-[1.08] tracking-[-0.04em] text-text-primary rtl:leading-[1.4] rtl:tracking-normal">
+              {data.title}
+            </h1>
+
+            <p class="mt-5 max-w-3xl text-[15px] leading-[1.8] text-text-secondary sm:text-[17px]">
+              {data.tagline}
+            </p>
+
+            {
+              data.metrics.length > 0 && (
+                <dl
+                  data-project-metrics
+                  class="mt-8 grid gap-px overflow-hidden rounded-2xl border border-border-subtle bg-border-subtle/70 sm:grid-cols-3"
+                >
+                  {data.metrics.map((metric) => (
+                    <div class="min-w-0 bg-bg-surface px-4 py-4 sm:px-5 sm:py-5">
+                      <dt class="font-mono text-[9.5px] uppercase leading-relaxed tracking-[0.14em] text-text-secondary rtl:font-sans rtl:tracking-normal">
+                        {metric.label}
+                      </dt>
+                      <dd
+                        dir="auto"
+                        class="mt-2 break-words font-mono text-[19px] font-semibold leading-tight text-accent-metric sm:text-[22px]"
+                      >
+                        {metric.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )
+            }
+
+            {
+              actionLinks.length > 0 && (
+                <div data-project-actions class="mt-5 flex flex-wrap items-center gap-2.5">
+                  {actionLinks.map((link) => (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="group inline-flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-bg-surface/70 px-4 text-[12.5px] font-semibold text-text-primary transition-[border-color,background-color,color] duration-200 hover:border-accent-primary/45 hover:bg-bg-elevated/60 hover:text-accent-primary"
+                    >
+                      <span>{link.label}</span>
+                      <svg
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        aria-hidden="true"
+                        class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                      >
+                        <path
+                          d="M6 14 14 6m0 0H7m7 0v7"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </a>
+                  ))}
+                </div>
+              )
+            }
+          </div>
+        </div>
+      </header>
+
+      <div class="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
+        <div class="mx-auto max-w-4xl">
+          {
+            data.architectureSteps.length > 0 && (
+              <section
+                data-project-architecture
+                aria-labelledby="architecture-heading"
+                class="mb-12 rounded-2xl border border-border-subtle bg-bg-surface/50 p-5 sm:p-7"
+              >
+                <div class="flex items-center gap-3">
+                  <h2
+                    id="architecture-heading"
+                    class="shrink-0 font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent-primary rtl:font-sans rtl:tracking-normal"
+                  >
+                    {postCopy.architectureTitle}
+                  </h2>
+                  <span class="section-rule" aria-hidden="true" />
+                </div>
+
+                <ol class="mt-6 grid gap-4 md:grid-cols-3" data-architecture-steps>
+                  {data.architectureSteps.map((step, index) => (
+                    <li
+                      data-architecture-step
+                      class="relative flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-bg-surface p-4"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-primary/55 to-transparent"
+                      />
+                      <div class="flex items-start gap-2.5">
+                        <span
+                          dir="ltr"
+                          class="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-accent-primary/30 bg-accent-primary/10 font-mono text-[10px] font-semibold text-accent-primary"
+                        >
+                          {pad(index + 1)}
+                        </span>
+                        <h3 class="pt-1 text-[14px] font-semibold leading-snug tracking-[-0.01em] text-text-primary rtl:leading-[1.6] rtl:tracking-normal">
+                          {step.step}
+                        </h3>
+                      </div>
+                      <p class="mt-3 text-[12.5px] leading-[1.75] text-text-secondary">
+                        {step.detail}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )
+          }
+
+          {
+            data.gallery.length > 0 && (
+              <section
+                data-project-gallery-section
+                aria-labelledby="gallery-heading"
+                class="mb-12"
+              >
+                <div class="flex items-center gap-3">
+                  <h2
+                    id="gallery-heading"
+                    class="shrink-0 font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent-primary rtl:font-sans rtl:tracking-normal"
+                  >
+                    {postCopy.galleryTitle}
+                  </h2>
+                  <span class="section-rule" aria-hidden="true" />
+                </div>
+                <div class="mt-5">
+                  <MediaGallery client:load lang={lang} items={data.gallery} />
+                </div>
+              </section>
+            )
+          }
+
+          <div class="prose-blog" data-blog-prose>
+            <Content />
+          </div>
+
+          {
+            data.stack.length > 0 && (
+              <section data-project-stack class="mt-12 border-t border-border-subtle pt-8">
+                <h2 class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-accent-primary rtl:font-sans rtl:tracking-normal">
+                  {postCopy.stackTitle}
+                </h2>
+                <ul class="mt-4 flex flex-wrap gap-2">
+                  {data.stack.map((tool) => (
+                    <li class="rounded-lg border border-border-subtle bg-bg-primary/45 px-2.5 py-1 text-[11.5px] font-medium text-text-secondary">
+                      {tool}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+
+          <div class="mt-8 border-t border-border-subtle pt-8">
+            <a
+              href={projectsIndexPath(lang)}
+              data-back-to-projects
+              class="group inline-flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-bg-surface/70 px-4 text-[12.5px] font-semibold text-text-primary transition-[border-color,background-color,color] duration-200 hover:border-accent-primary/45 hover:bg-bg-elevated/60 hover:text-accent-primary"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 rtl:-scale-x-100">
+                <path
+                  d="M16 10H5m0 0 4.25-4.25M5 10l4.25 4.25"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>{postCopy.backToProjects}</span>
+            </a>
+          </div>
+
+          {
+            (previous || next) && (
+              <nav
+                aria-label={`${postCopy.previous} / ${postCopy.next}`}
+                data-project-nav
+                class="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-between"
+              >
+                {previous && (
+                  <a
+                    href={projectPath(lang, previous.data.slugKey)}
+                    data-project-nav-card="previous"
+                    class="group flex min-w-0 flex-1 flex-col rounded-2xl border border-border-subtle bg-bg-surface/60 p-5 transition-[transform,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:bg-bg-elevated/35 sm:max-w-[calc(50%-0.5rem)]"
+                  >
+                    <span class="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-primary rtl:font-sans rtl:tracking-normal">
+                      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-3.5 w-3.5 rtl:-scale-x-100">
+                        <path
+                          d="M16 10H5m0 0 4.25-4.25M5 10l4.25 4.25"
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                      <span>{postCopy.previous}</span>
+                    </span>
+                    <span class="mt-2.5 text-[15px] font-semibold leading-[1.5] tracking-[-0.01em] text-text-primary transition-colors group-hover:text-accent-primary rtl:tracking-normal">
+                      {previous.data.title}
+                    </span>
+                    <span class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-text-secondary">
+                      <span>{copy.categories[previous.data.category]}</span>
+                      <span aria-hidden="true" class="h-1 w-1 rounded-full bg-text-secondary/40" />
+                      <span dir="ltr" class="font-mono">{previous.data.year}</span>
+                    </span>
+                  </a>
+                )}
+
+                {next && (
+                  <a
+                    href={projectPath(lang, next.data.slugKey)}
+                    data-project-nav-card="next"
+                    class:list={[
+                      'group flex min-w-0 flex-1 flex-col rounded-2xl border border-border-subtle bg-bg-surface/60 p-5 transition-[transform,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:bg-bg-elevated/35 sm:max-w-[calc(50%-0.5rem)] sm:items-end sm:text-end',
+                      !previous && 'sm:ms-auto',
+                    ]}
+                  >
+                    <span class="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-primary rtl:font-sans rtl:tracking-normal">
+                      <span>{postCopy.next}</span>
+                      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-3.5 w-3.5 rtl:-scale-x-100">
+                        <path
+                          d="M4 10h11m0 0-4.25-4.25M15 10l-4.25 4.25"
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                    <span class="mt-2.5 text-[15px] font-semibold leading-[1.5] tracking-[-0.01em] text-text-primary transition-colors group-hover:text-accent-primary rtl:tracking-normal">
+                      {next.data.title}
+                    </span>
+                    <span class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-text-secondary">
+                      <span>{copy.categories[next.data.category]}</span>
+                      <span aria-hidden="true" class="h-1 w-1 rounded-full bg-text-secondary/40" />
+                      <span dir="ltr" class="font-mono">{next.data.year}</span>
+                    </span>
+                  </a>
+                )}
+              </nav>
+            )
+          }
+        </div>
+      </div>
+    </article>
+
+    <div
+      id="post-code-labels"
+      hidden
+      data-copy-label={codeCopy.copyCode}
+      data-copied-label={codeCopy.copied}
+      data-failed-label={codeCopy.copyCodeFailed}
+    />
+  </main>
+
+  <Footer lang={lang} currentPath={currentPath} />
+
+  <script>
+    type CodeCopyLabels = { copy: string; copied: string; failed: string };
+
+    function readCodeCopyLabels(): CodeCopyLabels {
+      const el = document.getElementById('post-code-labels');
+      return {
+        copy: el?.dataset.copyLabel || 'Copy code',
+        copied: el?.dataset.copiedLabel || 'Copied',
+        failed: el?.dataset.failedLabel || 'Could not copy',
+      };
+    }
+
+    async function copyTextToClipboard(value: string): Promise<boolean> {
+      let succeeded = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+          succeeded = true;
+        }
+      } catch {
+        succeeded = false;
+      }
+      if (!succeeded) {
+        try {
+          const area = document.createElement('textarea');
+          area.value = value;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.top = '-1000px';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          const legacyDoc = document as unknown as {
+            execCommand?: (commandId: string) => boolean;
+          };
+          succeeded = legacyDoc.execCommand
+            ? legacyDoc.execCommand.call(document, 'copy')
+            : false;
+          area.remove();
+        } catch {
+          succeeded = false;
+        }
+      }
+      return succeeded;
+    }
+
+    function createCopyIcon(): SVGSVGElement {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 20 20');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('class', 'code-copy-icon');
+      const back = document.createElementNS(ns, 'rect');
+      back.setAttribute('x', '7');
+      back.setAttribute('y', '3.5');
+      back.setAttribute('width', '9.5');
+      back.setAttribute('height', '10.5');
+      back.setAttribute('rx', '1.8');
+      back.setAttribute('stroke', 'currentColor');
+      back.setAttribute('stroke-width', '1.4');
+      const front = document.createElementNS(ns, 'path');
+      front.setAttribute(
+        'd',
+        'M4.2 6.8H3.8A1.3 1.3 0 0 0 2.5 8.1v7.1a1.3 1.3 0 0 0 1.3 1.3h6.6a1.3 1.3 0 0 0 1.3-1.3V15',
+      );
+      front.setAttribute('stroke', 'currentColor');
+      front.setAttribute('stroke-width', '1.4');
+      front.setAttribute('stroke-linecap', 'round');
+      svg.append(back, front);
+      return svg;
+    }
+
+    function decorateCodeBlocks() {
+      const prose = document.querySelector('[data-blog-prose]');
+      if (!prose) return;
+      const labels = readCodeCopyLabels();
+      const blocks = Array.from(prose.querySelectorAll<HTMLPreElement>('pre'));
+
+      for (const pre of blocks) {
+        if (pre.dataset.codeReady === 'true') continue;
+        pre.dataset.codeReady = 'true';
+        if (pre.closest('[data-code-block]')) continue;
+
+        const frame = document.createElement('div');
+        frame.className = 'code-frame';
+        frame.dir = 'ltr';
+        frame.dataset.codeBlock = 'true';
+
+        const bar = document.createElement('div');
+        bar.className = 'code-frame-bar';
+
+        const language = (
+          pre.dataset.language ||
+          pre.getAttribute('data-language') ||
+          'code'
+        ).toLowerCase();
+        const langEl = document.createElement('span');
+        langEl.className = 'code-frame-lang';
+        langEl.textContent = language;
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'code-copy-btn';
+        button.dataset.codeCopy = 'true';
+        button.dataset.state = 'idle';
+        button.setAttribute('aria-label', labels.copy);
+
+        const text = document.createElement('span');
+        text.className = 'code-copy-label';
+        text.textContent = labels.copy;
+
+        button.append(createCopyIcon(), text);
+
+        let resetTimer = 0;
+        button.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+          const ok = await copyTextToClipboard(code);
+          button.dataset.state = ok ? 'copied' : 'failed';
+          const message = ok ? labels.copied : labels.failed;
+          text.textContent = message;
+          button.setAttribute('aria-label', message);
+          window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(
+            () => {
+              if (!button.isConnected) return;
+              button.dataset.state = 'idle';
+              text.textContent = labels.copy;
+              button.setAttribute('aria-label', labels.copy);
+            },
+            ok ? 2200 : 3200,
+          );
+        });
+
+        pre.dir = 'ltr';
+        pre.parentNode?.insertBefore(frame, pre);
+        frame.append(bar, pre);
+        bar.append(langEl, button);
+      }
+    }
+
+    document.addEventListener('astro:page-load', decorateCodeBlocks);
+    if (document.readyState !== 'loading') decorateCodeBlocks();
+    else document.addEventListener('DOMContentLoaded', decorateCodeBlocks, { once: true });
+  </script>
+</BaseLayout>
