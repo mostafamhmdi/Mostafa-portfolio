@@ -17,6 +17,12 @@ ErrorDocument 404 /404.html
   RewriteEngine On
   RewriteBase /
 
+  # -------------------------------------------------------------------------
+  # OPTIONAL: force HTTPS. Uncomment after the SSL certificate is active.
+  # -------------------------------------------------------------------------
+  # RewriteCond %{HTTPS} !=on
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
   # Mark content-hashed Astro assets so they get immutable caching below
   RewriteRule ^_astro/ - [E=IMMUTABLE_ASSET:1]
 
@@ -47,6 +53,11 @@ ErrorDocument 404 /404.html
   AddType image/webp .webp
   AddType image/avif .avif
   AddType text/javascript .mjs
+  AddType video/mp4 .mp4
+  AddType video/webm .webm
+  AddType audio/mpeg .mp3
+  AddType audio/wav .wav
+  AddType audio/ogg .ogg
 </IfModule>
 
 # ---------------------------------------------------------------------------
@@ -70,6 +81,9 @@ ErrorDocument 404 /404.html
   # Static media and documents
   ExpiresByType video/mp4 "access plus 1 month"
   ExpiresByType video/webm "access plus 1 month"
+  ExpiresByType audio/mpeg "access plus 1 month"
+  ExpiresByType audio/wav "access plus 1 month"
+  ExpiresByType audio/ogg "access plus 1 month"
   ExpiresByType application/pdf "access plus 1 month"
 
   # HTML revalidates so new deployments appear immediately

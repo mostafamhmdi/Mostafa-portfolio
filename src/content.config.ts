@@ -19,6 +19,18 @@ const architectureStepSchema = z.object({
   detail: z.string(),
 });
 
+const demoVideoSchema = z.object({
+  src: z.string(),
+  caption: z.string().optional(),
+  poster: z.string().optional(),
+});
+
+const demoAudioSchema = z.object({
+  src: z.string(),
+  title: z.string().optional(),
+  caption: z.string().optional(),
+});
+
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
@@ -37,6 +49,8 @@ const projects = defineCollection({
     huggingfaceUrl: z.string().optional(),
     liveUrl: z.string().optional(),
     coverImage: z.string().optional(),
+    demoVideo: demoVideoSchema.optional(),
+    demoAudio: demoAudioSchema.optional(),
     gallery: z.array(galleryItemSchema).default([]),
     architectureSteps: z.array(architectureStepSchema).default([]),
   }),
@@ -67,6 +81,8 @@ const blogBaseSchema = z.object({
   readingTime: z.string(),
   draft: z.boolean().default(false),
   coverImage: z.string().optional(),
+  demoVideo: demoVideoSchema.optional(),
+  demoAudio: demoAudioSchema.optional(),
   postType: z.enum(['article', 'dataset']).default('article'),
   seoKeywords: z.array(z.string()).default([]),
   dataset: datasetSchema.optional(),

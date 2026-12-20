@@ -1,0 +1,239 @@
+{
+  "name": "Mostafa Mohammadi",
+  "role": "AI Engineer | NLP & Data Science",
+  "credential": "M.Sc. Audio Engineering & Multimodal AI",
+  "bio": [
+    "I am an AI engineer focused on production NLP and multimodal systems for Persian. At IranDoc, I design and ship a dual-arm event detection pipeline that processes more than 400,000 social messages per day at 80% precision, and I fine-tuned a Persian bge-m3 sentence-embedding model released on Hugging Face.",
+    "Alongside production work, I am pursuing an M.Sc. in Artificial Intelligence (Audio Engineering) at K. N. Toosi University of Technology, researching multimodal foundation models that connect speech and language. I also design AI curricula and mentor data practitioners, and I enjoy turning messy real-world data into curated open datasets and reproducible pipelines."
+  ],
+  "kpis": [
+    {
+      "id": "experience",
+      "value": "3+",
+      "label": "Years in production AI & NLP",
+      "detail": "3+ years of end-to-end delivery of production machine learning systems."
+    },
+    {
+      "id": "volume",
+      "value": "400K+",
+      "label": "Daily messages · 80% accurate",
+      "detail": "Dual-arm Persian social event detection at IranDoc."
+    },
+    {
+      "id": "ocr",
+      "value": "570K",
+      "label": "Curated Persian OCR images",
+      "detail": "Character-level dataset with a 91% LeNet accuracy baseline."
+    },
+    {
+      "id": "education",
+      "value": "M.Sc.",
+      "label": "Audio AI research at KNTU",
+      "detail": "M.Sc. in Artificial Intelligence (Audio Engineering) at K. N. Toosi University of Technology."
+    }
+  ],
+  "skillLayers": [
+    {
+      "id": "nlp-llms",
+      "index": "01",
+      "title": "NLP & LLMs",
+      "description": "Retrieval, extraction, and fine-tuned language models built for Persian text at production scale.",
+      "tools": [
+        "Persian NLP",
+        "RAG Pipelines",
+        "Prompt Engineering",
+        "Fine-Tuning",
+        "Information Extraction",
+        "Semantic Search",
+        "Sentence Embeddings (bge-m3)",
+        "NER",
+        "Text Classification"
+      ]
+    },
+    {
+      "id": "audio-multimodal",
+      "index": "02",
+      "title": "Audio & Multimodal AI",
+      "description": "Speech recognition, speech synthesis, and audio-visual models bridging language and sound.",
+      "tools": [
+        "Speech Processing",
+        "Whisper (ASR)",
+        "VITS (TTS)",
+        "Wav2Lip & wav2vec2",
+        "Audio-Visual Modeling"
+      ]
+    },
+    {
+      "id": "ml-deep-learning",
+      "index": "03",
+      "title": "ML & Deep Learning",
+      "description": "Deep learning systems, custom objectives, and classical ML for forecasting and structured data.",
+      "tools": [
+        "PyTorch",
+        "TensorFlow",
+        "Hugging Face (Transformers, Datasets)",
+        "Scikit-learn",
+        "Time-Series Forecasting",
+        "Custom Loss Functions",
+        "Feature Engineering",
+        "Clustering"
+      ]
+    },
+    {
+      "id": "data-mlops",
+      "index": "04",
+      "title": "Data, MLOps & Engineering",
+      "description": "Reliable data pipelines and deployment tooling that carry models from notebook to production.",
+      "tools": [
+        "Python",
+        "SQL",
+        "Docker",
+        "FastAPI",
+        "Git",
+        "Linux",
+        "Large-Scale Web Scraping",
+        "Flutter"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "id": "irandoc",
+      "index": "01",
+      "role": "AI Engineer (R&D)",
+      "company": "IranDoc",
+      "period": "12/2025 – Present",
+      "isCurrent": true,
+      "location": "Tehran, Iran",
+      "summary": "Sole AI developer for a national Persian social-event detection platform, turning noisy daily streams into verified event intelligence.",
+      "metricBadge": "400K+ msgs/day · 80% precision",
+      "highlights": [
+        "Designed a dual-arm event detection pipeline combining same-day clustering, NER/date extraction, and LLM verification across 400K+ messages per day at 80% precision.",
+        "Fine-tuned a Persian bge-m3 sentence-embedding model and published it on Hugging Face.",
+        "Built an X and Telegram bot-detection pipeline to separate automated accounts from genuine event signals."
+      ],
+      "stack": [
+        "Python",
+        "Transformers",
+        "bge-m3",
+        "Hugging Face",
+        "LLM Verification",
+        "NER",
+        "Clustering"
+      ]
+    },
+    {
+      "id": "quera",
+      "index": "02",
+      "role": "Data Scientist",
+      "company": "Quera",
+      "period": "11/2024 – 10/2026",
+      "isCurrent": false,
+      "location": "Tehran, Iran",
+      "summary": "Designed AI college curricula, national competition problems, and hands-on data analysis bootcamps.",
+      "metricBadge": "2 AI Colleges",
+      "highlights": [
+        "Designed curriculum and capstone projects for the \"Image Processing\" and \"Recommender Systems\" AI Colleges.",
+        "Designed national AI competition problems and their accompanying datasets.",
+        "Mentored learners through hands-on Data Analysis bootcamps."
+      ],
+      "stack": [
+        "Python",
+        "Image Processing",
+        "Recommender Systems",
+        "Curriculum Design",
+        "Data Analysis"
+      ]
+    },
+    {
+      "id": "alphaniroo",
+      "index": "03",
+      "role": "Financial Data Scientist",
+      "company": "Alphaniroo",
+      "period": "03/2025 – 05/2025",
+      "isCurrent": false,
+      "location": "Mashhad, Iran",
+      "summary": "Researched and implemented deep learning forecasting models for Forex time series aligned with algorithmic trading entry and exit points.",
+      "metricBadge": "Custom loss · Forex forecasting",
+      "highlights": [
+        "Developed custom loss functions for deep learning Forex time-series forecasting aligned with algorithmic trading entry and exit points.",
+        "Implemented state-of-the-art quantitative finance research papers in experimental forecasting pipelines."
+      ],
+      "stack": [
+        "Python",
+        "PyTorch",
+        "Time-Series Forecasting",
+        "Custom Loss Functions",
+        "Quantitative Finance"
+      ]
+    },
+    {
+      "id": "amarpishro",
+      "index": "04",
+      "role": "Data Scientist",
+      "company": "Amarpishro",
+      "period": "07/2022 – 08/2023",
+      "isCurrent": false,
+      "location": "Mashhad, Iran",
+      "summary": "Applied clustering, classification, and exploratory analysis to public-health and procurement problems while designing project-based Python courses.",
+      "metricBadge": "Health & procurement ML",
+      "highlights": [
+        "Modeled COVID-19 vaccine effectiveness using clustering and classification techniques.",
+        "Automated the Astan Quds Razavi procurement workflow through exploratory data analysis and machine learning.",
+        "Designed project-based Python curricula for practical data science training."
+      ],
+      "stack": [
+        "Python",
+        "Scikit-learn",
+        "Clustering",
+        "Classification",
+        "EDA"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "msc-kntu",
+      "index": "01",
+      "kind": "degree",
+      "degree": "M.Sc. in Artificial Intelligence (Audio Engineering)",
+      "institution": "K. N. Toosi University of Technology",
+      "period": "09/2025 – Present",
+      "isCurrent": true,
+      "location": "Tehran, Iran",
+      "description": "Focused on multimodal foundation models that bridge language and audio representation."
+    },
+    {
+      "id": "bsc-quchan",
+      "index": "02",
+      "kind": "degree",
+      "degree": "B.Sc. in Computer Engineering",
+      "institution": "Quchan University of Technology",
+      "period": "09/2020 – 01/2025",
+      "isCurrent": false,
+      "location": "Quchan, Iran",
+      "description": "Undergraduate foundation in computer engineering, algorithms, and applied machine learning."
+    },
+    {
+      "id": "ce-association-secretary",
+      "index": "03",
+      "kind": "leadership",
+      "degree": "Secretary, Scientific Association of Computer Engineering",
+      "institution": "Quchan University of Technology",
+      "period": "05/2023 – 05/2024",
+      "isCurrent": false,
+      "location": "Quchan, Iran",
+      "description": "Organized technical workshops, academic events, seminars, and student-faculty initiatives."
+    }
+  ],
+  "contacts": {
+    "email": "mostafamohammadi2100@gmail.com",
+    "phone": "+98 915 544 8078",
+    "phoneHref": "tel:+989155448078",
+    "cvUrl": "/resume/Mostafa_Mohammadi_CV.pdf",
+    "github": "https://github.com/mostafamhmdi",
+    "linkedin": "https://www.linkedin.com/in/mostafa-mohammadii/",
+    "huggingface": "https://huggingface.co/mostafamhmdi",
+    "telegram": "https://t.me/Mostafa_mhammadi"
+  }
+}

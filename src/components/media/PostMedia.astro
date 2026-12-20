@@ -1,0 +1,129 @@
+---
+import type { Lang } from '../../i18n/config';
+import { ui } from '../../i18n/ui';
+
+interface DemoVideo {
+  src: string;
+  caption?: string;
+  poster?: string;
+}
+
+interface DemoAudio {
+  src: string;
+  title?: string;
+  caption?: string;
+}
+
+interface Props {
+  lang: Lang;
+  title: string;
+  coverImage?: string;
+  demoVideo?: DemoVideo;
+  demoAudio?: DemoAudio;
+}
+
+const { lang, title, coverImage, demoVideo, demoAudio } = Astro.props;
+const copy = ui[lang].projects.post;
+const hasVideo = Boolean(demoVideo?.src);
+const hasAudio = Boolean(demoAudio?.src);
+const hasMedia = Boolean(coverImage) || hasVideo || hasAudio;
+---
+
+{
+  hasMedia && (
+    <div data-post-media class="mb-10 space-y-6">
+      {coverImage && (
+        <figure
+          data-cover-image
+          class="overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface/60"
+        >
+          <img
+            src={coverImage}
+            alt={title}
+            loading="lazy"
+            decoding="async"
+            class="aspect-[16/8] w-full object-cover"
+          />
+        </figure>
+      )}
+
+      {hasVideo && demoVideo && (
+        <figure
+          data-demo-video
+          class="overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface/60"
+        >
+          <div class="flex items-center gap-2 border-b border-border-subtle bg-bg-elevated/40 px-4 py-2.5">
+            <span
+              aria-hidden="true"
+              class="h-1.5 w-1.5 rounded-full bg-accent-primary"
+            />
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-primary rtl:font-sans rtl:tracking-normal">
+              {copy.mediaVideo}
+            </span>
+          </div>
+          <video
+            controls
+            preload="metadata"
+            poster={demoVideo.poster}
+            playsinline
+            src={demoVideo.src}
+            aria-label={demoVideo.caption ?? copy.mediaVideo}
+            class="block aspect-video w-full bg-black/60 object-contain"
+          />
+          {demoVideo.caption && (
+            <figcaption class="border-t border-border-subtle px-4 py-3 text-[12.5px] leading-relaxed text-text-secondary">
+              {demoVideo.caption}
+            </figcaption>
+          )}
+        </figure>
+      )}
+
+      {hasAudio && demoAudio && (
+        <figure
+          data-demo-audio
+          class="rounded-2xl border border-border-subtle bg-bg-surface/60 p-4 sm:p-5"
+        >
+          <div class="flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-accent-primary/30 bg-accent-primary/10 text-accent-primary"
+            >
+              <svg viewBox="0 0 20 20" fill="none" class="h-[18px] w-[18px]">
+                <path
+                  d="M4 10v0M7 6.5v7M10 4v12M13 7.5v5M16 9v2"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-primary rtl:font-sans rtl:tracking-normal">
+                  {copy.mediaAudio}
+                </span>
+                {demoAudio.title && (
+                  <span class="text-[13.5px] font-semibold leading-snug text-text-primary">
+                    {demoAudio.title}
+                  </span>
+                )}
+              </div>
+              {demoAudio.caption && (
+                <p class="mt-1 text-[12.5px] leading-relaxed text-text-secondary">
+                  {demoAudio.caption}
+                </p>
+              )}
+            </div>
+          </div>
+          <audio
+            controls
+            preload="metadata"
+            src={demoAudio.src}
+            aria-label={demoAudio.title ?? demoAudio.caption ?? copy.mediaAudio}
+            class="mt-4 w-full"
+          />
+        </figure>
+      )}
+    </div>
+  )
+}

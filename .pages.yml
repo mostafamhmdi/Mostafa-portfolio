@@ -1,0 +1,954 @@
+# ---------------------------------------------------------------------------
+# Pages CMS configuration — app.pagescms.org
+# Visual editing for profile JSON, blog/dataset posts and project case studies.
+# ---------------------------------------------------------------------------
+
+media:
+  input: public/media
+  output: /media
+  categories: [image, video, audio]
+
+content:
+  # -------------------------------------------------------------------------
+  # English Profile
+  # -------------------------------------------------------------------------
+  - name: profile-en
+    label: Profile (English)
+    type: file
+    path: src/data/profile.en.json
+    fields:
+      - name: name
+        label: Hero — Full Name
+        type: string
+        required: true
+      - name: role
+        label: Hero — Role Headline
+        type: string
+        required: true
+      - name: credential
+        label: Hero — Credential
+        type: string
+      - name: bio
+        label: About — Bio Paragraphs
+        type: text
+        list: true
+      - name: kpis
+        label: KPI Strip
+        type: object
+        list: true
+        fields:
+          - name: id
+            type: string
+            required: true
+          - name: value
+            label: Value
+            type: string
+            required: true
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: detail
+            label: Detail
+            type: text
+      - name: skillLayers
+        label: Layered Skills
+        type: object
+        list: true
+        fields:
+          - name: id
+            type: string
+            required: true
+          - name: index
+            label: Index (01, 02…)
+            type: string
+          - name: title
+            type: string
+            required: true
+          - name: description
+            type: text
+          - name: tools
+            label: Tools & Capabilities
+            type: string
+            list: true
+      - name: experience
+        label: Experience
+        type: object
+        list: true
+        fields:
+          - name: id
+            type: string
+            required: true
+          - name: index
+            label: Index (01, 02…)
+            type: string
+          - name: role
+            label: Role
+            type: string
+            required: true
+          - name: company
+            label: Company
+            type: string
+            required: true
+          - name: period
+            label: Period
+            type: string
+          - name: isCurrent
+            label: Current Role
+            type: boolean
+            default: false
+          - name: location
+            label: Location
+            type: string
+          - name: summary
+            label: Summary
+            type: text
+          - name: metricBadge
+            label: Metric Badge
+            type: string
+          - name: highlights
+            label: Highlights
+            type: text
+            list: true
+          - name: stack
+            label: Stack
+            type: string
+            list: true
+      - name: education
+        label: Education & Leadership
+        type: object
+        list: true
+        fields:
+          - name: id
+            type: string
+            required: true
+          - name: index
+            label: Index (01, 02…)
+            type: string
+          - name: kind
+            label: Kind
+            type: select
+            options:
+              values: [degree, leadership]
+            default: degree
+          - name: degree
+            label: Degree / Role
+            type: string
+            required: true
+          - name: institution
+            label: Institution
+            type: string
+          - name: period
+            label: Period
+            type: string
+          - name: isCurrent
+            label: Current
+            type: boolean
+            default: false
+          - name: location
+            label: Location
+            type: string
+          - name: description
+            label: Description
+            type: text
+      - name: contacts
+        label: Contact Links
+        type: object
+        fields:
+          - name: email
+            label: Email
+            type: string
+          - name: phone
+            label: Phone (display)
+            type: string
+          - name: phoneHref
+            label: Phone Link (tel:)
+            type: string
+          - name: cvUrl
+            label: CV URL
+            type: string
+          - name: github
+            label: GitHub URL
+            type: string
+          - name: linkedin
+            label: LinkedIn URL
+            type: string
+          - name: huggingface
+            label: Hugging Face URL
+            type: string
+          - name: telegram
+            label: Telegram URL
+            type: string
+
+  # -------------------------------------------------------------------------
+  # Persian Profile
+  # -------------------------------------------------------------------------
+  - name: profile-fa
+    label: Profile (فارسی)
+    type: file
+    path: src/data/profile.fa.json
+    fields:
+      - name: name
+        label: Hero — Full Name
+        type: string
+        required: true
+      - name: role
+        label: Hero — Role Headline
+        type: string
+        required: true
+      - name: credential
+        label: Hero — Credential
+        type: string
+      - name: bio
+        label: About — Bio Paragraphs
+        type: text
+        list: true
+      - name: kpis
+        label: KPI Strip
+        type: object
+        list: true
+        fields:
+          - name: id
+            type: string
+            required: true
+          - name: value
+            label: Value
+            type: string
+            required: true
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: detail
+            label: Detail
+            type: text
+      - name: skillLayers
+        label: Layered Skills
+        type: object
+        list: true
+        fields:
+          - name: id
+            type: string
+            required: true
+          - name: index
+            label: Index (01, 02…)
+            type: string
+          - name: title
+            type: string
+            required: true
+          - name: description
+            type: text
+          - name: tools
+            label: Tools & Capabilities
+            type: string
+            list: true
+      - name: experience
+        label: Experience
+        type: object
+        list: true
+        fields:
+          - name: id
+            type: string
+            required: true
+          - name: index
+            label: Index (01, 02…)
+            type: string
+          - name: role
+            label: Role
+            type: string
+            required: true
+          - name: company
+            label: Company
+            type: string
+            required: true
+          - name: period
+            label: Period
+            type: string
+          - name: isCurrent
+            label: Current Role
+            type: boolean
+            default: false
+          - name: location
+            label: Location
+            type: string
+          - name: summary
+            label: Summary
+            type: text
+          - name: metricBadge
+            label: Metric Badge
+            type: string
+          - name: highlights
+            label: Highlights
+            type: text
+            list: true
+          - name: stack
+            label: Stack
+            type: string
+            list: true
+      - name: education
+        label: Education & Leadership
+        type: object
+        list: true
+        fields:
+          - name: id
+            type: string
+            required: true
+          - name: index
+            label: Index (01, 02…)
+            type: string
+          - name: kind
+            label: Kind
+            type: select
+            options:
+              values: [degree, leadership]
+            default: degree
+          - name: degree
+            label: Degree / Role
+            type: string
+            required: true
+          - name: institution
+            label: Institution
+            type: string
+          - name: period
+            label: Period
+            type: string
+          - name: isCurrent
+            label: Current
+            type: boolean
+            default: false
+          - name: location
+            label: Location
+            type: string
+          - name: description
+            label: Description
+            type: text
+      - name: contacts
+        label: Contact Links
+        type: object
+        fields:
+          - name: email
+            label: Email
+            type: string
+          - name: phone
+            label: Phone (display)
+            type: string
+          - name: phoneHref
+            label: Phone Link (tel:)
+            type: string
+          - name: cvUrl
+            label: CV URL
+            type: string
+          - name: github
+            label: GitHub URL
+            type: string
+          - name: linkedin
+            label: LinkedIn URL
+            type: string
+          - name: huggingface
+            label: Hugging Face URL
+            type: string
+          - name: telegram
+            label: Telegram URL
+            type: string
+
+  # -------------------------------------------------------------------------
+  # Blog & Datasets — English
+  # -------------------------------------------------------------------------
+  - name: blog-en
+    label: Blog & Datasets (English)
+    type: collection
+    path: src/content/blog/en
+    format: yaml-frontmatter
+    filename: '{primary}.mdx'
+    view:
+      fields: [title, postType, pubDate, draft]
+      primary: title
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: lang
+        label: Language
+        type: select
+        options:
+          values: [en, fa]
+        default: en
+        required: true
+      - name: slugKey
+        label: Slug Key (shared EN/FA)
+        type: string
+        required: true
+        pattern: '^[a-z0-9-]+$'
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: text
+        required: true
+      - name: postType
+        label: Post Type
+        type: select
+        options:
+          values: [article, dataset]
+        default: article
+      - name: pubDate
+        label: Publish Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: updatedDate
+        label: Updated Date
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: readingTime
+        label: Reading Time
+        type: string
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: seoKeywords
+        label: SEO Keywords
+        type: string
+        list: true
+      - name: draft
+        label: Draft
+        type: boolean
+        default: false
+      - name: coverImage
+        label: Cover Image
+        type: image
+      - name: demoVideo
+        label: Demo Video
+        type: object
+        fields:
+          - name: src
+            label: Video File (.mp4 / .webm)
+            type: file
+            options:
+              extensions: [mp4, webm]
+          - name: caption
+            label: Caption
+            type: text
+          - name: poster
+            label: Poster Image
+            type: image
+      - name: demoAudio
+        label: Demo Audio
+        type: object
+        fields:
+          - name: src
+            label: Audio File (.mp3 / .wav / .ogg)
+            type: file
+            options:
+              extensions: [mp3, wav, ogg]
+          - name: title
+            label: Title
+            type: string
+          - name: caption
+            label: Caption
+            type: text
+      - name: dataset
+        label: Dataset / Model Metadata
+        type: object
+        description: Required when Post Type is dataset.
+        fields:
+          - name: resourceKind
+            label: Resource Kind
+            type: select
+            options:
+              values: [dataset, model]
+            default: dataset
+          - name: task
+            label: Task
+            type: string
+          - name: size
+            label: Size
+            type: string
+          - name: format
+            label: Format
+            type: string
+          - name: license
+            label: License
+            type: string
+          - name: downloadUrl
+            label: Download URL
+            type: string
+          - name: huggingfaceUrl
+            label: Hugging Face URL
+            type: string
+          - name: repoUrl
+            label: Repository URL
+            type: string
+          - name: bibtex
+            label: BibTeX Citation
+            type: text
+          - name: sampleColumns
+            label: Sample Columns
+            type: string
+            list: true
+          - name: sampleRows
+            label: Sample Rows
+            type: text
+            list: true
+            hidden: true
+            description: Nested sample rows are kept as-is; edit directly in MDX frontmatter.
+      - name: body
+        label: Body
+        type: rich-text
+
+  # -------------------------------------------------------------------------
+  # Blog & Datasets — Persian
+  # -------------------------------------------------------------------------
+  - name: blog-fa
+    label: Blog & Datasets (فارسی)
+    type: collection
+    path: src/content/blog/fa
+    format: yaml-frontmatter
+    filename: '{primary}.mdx'
+    view:
+      fields: [title, postType, pubDate, draft]
+      primary: title
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: lang
+        label: Language
+        type: select
+        options:
+          values: [en, fa]
+        default: fa
+        required: true
+      - name: slugKey
+        label: Slug Key (shared EN/FA)
+        type: string
+        required: true
+        pattern: '^[a-z0-9-]+$'
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: text
+        required: true
+      - name: postType
+        label: Post Type
+        type: select
+        options:
+          values: [article, dataset]
+        default: article
+      - name: pubDate
+        label: Publish Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: updatedDate
+        label: Updated Date
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: readingTime
+        label: Reading Time
+        type: string
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: seoKeywords
+        label: SEO Keywords
+        type: string
+        list: true
+      - name: draft
+        label: Draft
+        type: boolean
+        default: false
+      - name: coverImage
+        label: Cover Image
+        type: image
+      - name: demoVideo
+        label: Demo Video
+        type: object
+        fields:
+          - name: src
+            label: Video File (.mp4 / .webm)
+            type: file
+            options:
+              extensions: [mp4, webm]
+          - name: caption
+            label: Caption
+            type: text
+          - name: poster
+            label: Poster Image
+            type: image
+      - name: demoAudio
+        label: Demo Audio
+        type: object
+        fields:
+          - name: src
+            label: Audio File (.mp3 / .wav / .ogg)
+            type: file
+            options:
+              extensions: [mp3, wav, ogg]
+          - name: title
+            label: Title
+            type: string
+          - name: caption
+            label: Caption
+            type: text
+      - name: dataset
+        label: Dataset / Model Metadata
+        type: object
+        description: Required when Post Type is dataset.
+        fields:
+          - name: resourceKind
+            label: Resource Kind
+            type: select
+            options:
+              values: [dataset, model]
+            default: dataset
+          - name: task
+            label: Task
+            type: string
+          - name: size
+            label: Size
+            type: string
+          - name: format
+            label: Format
+            type: string
+          - name: license
+            label: License
+            type: string
+          - name: downloadUrl
+            label: Download URL
+            type: string
+          - name: huggingfaceUrl
+            label: Hugging Face URL
+            type: string
+          - name: repoUrl
+            label: Repository URL
+            type: string
+          - name: bibtex
+            label: BibTeX Citation
+            type: text
+          - name: sampleColumns
+            label: Sample Columns
+            type: string
+            list: true
+          - name: sampleRows
+            label: Sample Rows
+            type: text
+            list: true
+            hidden: true
+            description: Nested sample rows are kept as-is; edit directly in MDX frontmatter.
+      - name: body
+        label: Body
+        type: rich-text
+
+  # -------------------------------------------------------------------------
+  # Projects — English
+  # -------------------------------------------------------------------------
+  - name: projects-en
+    label: Projects (English)
+    type: collection
+    path: src/content/projects/en
+    format: yaml-frontmatter
+    filename: '{primary}.mdx'
+    view:
+      fields: [title, category, year, featured]
+      primary: title
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: lang
+        label: Language
+        type: select
+        options:
+          values: [en, fa]
+        default: en
+        required: true
+      - name: slugKey
+        label: Slug Key (shared EN/FA)
+        type: string
+        required: true
+        pattern: '^[a-z0-9-]+$'
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: tagline
+        label: Tagline
+        type: string
+        required: true
+      - name: summary
+        label: Summary
+        type: text
+        required: true
+      - name: category
+        label: Category
+        type: select
+        options:
+          values: [nlp, audio, vision, data]
+        required: true
+      - name: year
+        label: Year
+        type: string
+        required: true
+      - name: featured
+        label: Featured on Home
+        type: boolean
+        default: false
+      - name: order
+        label: Display Order
+        type: number
+        default: 1
+      - name: metrics
+        label: Key Metrics
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: value
+            label: Value
+            type: string
+            required: true
+      - name: stack
+        label: Tech Stack
+        type: string
+        list: true
+      - name: repoUrl
+        label: Repository URL
+        type: string
+      - name: huggingfaceUrl
+        label: Hugging Face URL
+        type: string
+      - name: liveUrl
+        label: Live Demo URL
+        type: string
+      - name: coverImage
+        label: Cover Image
+        type: image
+      - name: demoVideo
+        label: Demo Video
+        type: object
+        fields:
+          - name: src
+            label: Video File (.mp4 / .webm)
+            type: file
+            options:
+              extensions: [mp4, webm]
+          - name: caption
+            label: Caption
+            type: text
+          - name: poster
+            label: Poster Image
+            type: image
+      - name: demoAudio
+        label: Demo Audio
+        type: object
+        fields:
+          - name: src
+            label: Audio File (.mp3 / .wav / .ogg)
+            type: file
+            options:
+              extensions: [mp3, wav, ogg]
+          - name: title
+            label: Title
+            type: string
+          - name: caption
+            label: Caption
+            type: text
+      - name: gallery
+        label: Image Gallery
+        type: object
+        list: true
+        fields:
+          - name: src
+            label: Image
+            type: image
+            required: true
+          - name: alt
+            label: Alt Text
+            type: string
+            required: true
+          - name: caption
+            label: Caption
+            type: text
+      - name: architectureSteps
+        label: Architecture Steps
+        type: object
+        list: true
+        fields:
+          - name: step
+            label: Step Title
+            type: string
+            required: true
+          - name: detail
+            label: Step Detail
+            type: text
+      - name: body
+        label: Body
+        type: rich-text
+
+  # -------------------------------------------------------------------------
+  # Projects — Persian
+  # -------------------------------------------------------------------------
+  - name: projects-fa
+    label: Projects (فارسی)
+    type: collection
+    path: src/content/projects/fa
+    format: yaml-frontmatter
+    filename: '{primary}.mdx'
+    view:
+      fields: [title, category, year, featured]
+      primary: title
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: lang
+        label: Language
+        type: select
+        options:
+          values: [en, fa]
+        default: fa
+        required: true
+      - name: slugKey
+        label: Slug Key (shared EN/FA)
+        type: string
+        required: true
+        pattern: '^[a-z0-9-]+$'
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: tagline
+        label: Tagline
+        type: string
+        required: true
+      - name: summary
+        label: Summary
+        type: text
+        required: true
+      - name: category
+        label: Category
+        type: select
+        options:
+          values: [nlp, audio, vision, data]
+        required: true
+      - name: year
+        label: Year
+        type: string
+        required: true
+      - name: featured
+        label: Featured on Home
+        type: boolean
+        default: false
+      - name: order
+        label: Display Order
+        type: number
+        default: 1
+      - name: metrics
+        label: Key Metrics
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: value
+            label: Value
+            type: string
+            required: true
+      - name: stack
+        label: Tech Stack
+        type: string
+        list: true
+      - name: repoUrl
+        label: Repository URL
+        type: string
+      - name: huggingfaceUrl
+        label: Hugging Face URL
+        type: string
+      - name: liveUrl
+        label: Live Demo URL
+        type: string
+      - name: coverImage
+        label: Cover Image
+        type: image
+      - name: demoVideo
+        label: Demo Video
+        type: object
+        fields:
+          - name: src
+            label: Video File (.mp4 / .webm)
+            type: file
+            options:
+              extensions: [mp4, webm]
+          - name: caption
+            label: Caption
+            type: text
+          - name: poster
+            label: Poster Image
+            type: image
+      - name: demoAudio
+        label: Demo Audio
+        type: object
+        fields:
+          - name: src
+            label: Audio File (.mp3 / .wav / .ogg)
+            type: file
+            options:
+              extensions: [mp3, wav, ogg]
+          - name: title
+            label: Title
+            type: string
+          - name: caption
+            label: Caption
+            type: text
+      - name: gallery
+        label: Image Gallery
+        type: object
+        list: true
+        fields:
+          - name: src
+            label: Image
+            type: image
+            required: true
+          - name: alt
+            label: Alt Text
+            type: string
+            required: true
+          - name: caption
+            label: Caption
+            type: text
+      - name: architectureSteps
+        label: Architecture Steps
+        type: object
+        list: true
+        fields:
+          - name: step
+            label: Step Title
+            type: string
+            required: true
+          - name: detail
+            label: Step Detail
+            type: text
+      - name: body
+        label: Body
+        type: rich-text
+
+settings:
+  content:
+    merge: true

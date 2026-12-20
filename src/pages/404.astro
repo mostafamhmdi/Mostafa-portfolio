@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import profile from '../data/profile';
+
+const title = `Page not found — ${profile.name.en}`;
+const description =
+  'The requested page could not be found. Return to the English or Persian portfolio home.';
+---
+
+<BaseLayout
+  lang="en"
+  title={title}
+  description={description}
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <main
+    id="top"
+    class="relative isolate flex min-h-screen items-center justify-center overflow-hidden px-5 py-16 sm:px-8"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-10 opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]"
+      style="background-image: linear-gradient(to right, var(--border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px); background-size: 64px 64px;"
+    >
+    </div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[26rem] w-[40rem] max-w-[110vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent-primary)_12%,transparent),transparent)] blur-2xl"
+    >
+    </div>
+
+    <section
+      aria-labelledby="not-found-heading"
+      class="w-full max-w-2xl rounded-3xl border border-border-subtle bg-bg-surface/70 p-7 text-center shadow-[0_30px_80px_-60px_rgba(2,6,23,0.9)] backdrop-blur-sm sm:p-12"
+    >
+      <a
+        href="/en/"
+        class="inline-flex items-center gap-2 text-[12px] font-semibold tracking-[-0.01em] text-text-primary transition-colors hover:text-accent-primary"
+      >
+        <span
+          aria-hidden="true"
+          class="grid h-7 w-7 place-items-center rounded-lg border border-accent-primary/35 bg-accent-primary/10 font-mono text-[11px] font-bold text-accent-primary"
+        >
+          M
+        </span>
+        <span>{profile.name.en}</span>
+      </a>
+
+      <p
+        dir="ltr"
+        class="mt-8 font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-accent-primary"
+      >
+        404 // Not Found
+      </p>
+
+      <p
+        dir="ltr"
+        aria-hidden="true"
+        class="mt-3 bg-gradient-to-b from-text-primary to-text-secondary bg-clip-text font-mono text-[clamp(4.5rem,16vw,8.5rem)] font-bold leading-none tracking-[-0.06em] text-transparent"
+      >
+        404
+      </p>
+
+      <div data-locale-block="en">
+        <h1
+          id="not-found-heading"
+          class="mt-5 text-[clamp(1.5rem,3.4vw,2.15rem)] font-bold leading-[1.15] tracking-[-0.035em] text-text-primary"
+        >
+          This page is off the grid.
+        </h1>
+        <p class="mx-auto mt-3 max-w-md text-[14px] leading-[1.75] text-text-secondary">
+          The link may be outdated or moved. Head back to the portfolio home to keep exploring.
+        </p>
+      </div>
+
+      <div data-locale-block="fa" lang="fa" dir="rtl" hidden>
+        <h1 class="mt-5 text-[clamp(1.5rem,3.4vw,2.15rem)] font-bold leading-[1.5] text-text-primary">
+          این صفحه پیدا نشد.
+        </h1>
+        <p class="mx-auto mt-3 max-w-md text-[14px] leading-[1.9] text-text-secondary">
+          ممکن است پیوند منقضی شده یا جابه‌جا شده باشد. به صفحه اصلی نمونه‌کارها بازگردید.
+        </p>
+      </div>
+
+      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a
+          href="/en/"
+          data-not-found-link="en"
+          hreflang="en"
+          lang="en"
+          class="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-accent-primary/40 bg-accent-primary/10 px-5 text-[13px] font-semibold text-accent-primary transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-accent-primary/70 hover:bg-accent-primary/15 sm:w-auto"
+        >
+          <span>English home</span>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5">
+            <path
+              d="M4 10h11m0 0-4.25-4.25M15 10l-4.25 4.25"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+        <a
+          href="/fa/"
+          data-not-found-link="fa"
+          hreflang="fa"
+          lang="fa"
+          dir="rtl"
+          class="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border-subtle bg-bg-surface/70 px-5 text-[13px] font-semibold text-text-primary transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:bg-bg-elevated/60 sm:w-auto"
+        >
+          <span>صفحه اصلی فارسی</span>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 rtl:-scale-x-100">
+            <path
+              d="M4 10h11m0 0-4.25-4.25M15 10l-4.25 4.25"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script is:inline>
+    (() => {
+      const applyLocale = () => {
+        let lang = 'en';
+        try {
+          if (localStorage.getItem('lang') === 'fa') lang = 'fa';
+        } catch {
+          // Storage unavailable; keep English.
+        }
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+        document.querySelectorAll('[data-locale-block]').forEach((el) => {
+          el.toggleAttribute('hidden', el.getAttribute('data-locale-block') !== lang);
+        });
+      };
+      applyLocale();
+      document.addEventListener('astro:page-load', applyLocale);
+    })();
+  </script>
+</BaseLayout>

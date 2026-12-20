@@ -6,6 +6,7 @@ import CommandPalette from '../../../components/layout/CommandPalette';
 import Footer from '../../../components/layout/Footer.astro';
 import TableOfContents from '../../../components/blog/TableOfContents.astro';
 import DatasetModule from '../../../components/blog/DatasetModule.astro';
+import PostMedia from '../../../components/media/PostMedia.astro';
 import { getAlternateLang, getDirection } from '../../../i18n/config';
 import { ui } from '../../../i18n/ui';
 import profile, { contacts } from '../../../data/profile';
@@ -441,6 +442,14 @@ function itemTypeLabel(item: CollectionEntry<'blog'>): string {
           </div>
 
           <div class="order-2 min-w-0 lg:order-1 lg:col-span-8">
+            <PostMedia
+              lang={lang}
+              title={data.title}
+              coverImage={data.coverImage}
+              demoVideo={data.demoVideo}
+              demoAudio={data.demoAudio}
+            />
+
             <div class="prose-blog" data-blog-prose>
               <Content />
             </div>
