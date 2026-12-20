@@ -26,7 +26,7 @@
 
   --font-sans: 'Plus Jakarta Sans', 'Vazirmatn', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-persian: 'Vazirmatn', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: 'JetBrains Mono', 'Vazirmatn', monospace;
 }
 
 /* --------------------------------------------------------------------------
@@ -88,18 +88,16 @@ html.light {
   }
 
   html[dir='rtl'] body {
-    letter-spacing: 0;
     line-height: 1.8;
   }
 
   html[dir='rtl'] :where(h1, h2, h3, h4, h5, h6) {
-    letter-spacing: 0;
     line-height: 1.45;
   }
 
   /* Technical / monospace content stays crisp inside RTL pages */
   :where(code, pre, kbd, samp) {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: 'JetBrains Mono', 'Vazirmatn', monospace;
   }
 
   html[dir='rtl'] :where(code, pre, kbd, samp) {
@@ -130,4 +128,14 @@ html.light {
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Persian cursive script must never receive tracking; keep it zero on all non-code elements. */
+[dir='rtl'] :where(:not(code, pre, kbd, samp, .font-mono)) {
+  letter-spacing: 0;
+}
+
+/* Code tokens and highlighted spans keep their natural spacing inside RTL pages. */
+[dir='rtl'] :where(code, pre, kbd, samp, .font-mono) * {
+  letter-spacing: normal;
 }

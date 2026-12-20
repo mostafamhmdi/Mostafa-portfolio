@@ -1,0 +1,50 @@
+---
+lang: "en"
+slugKey: "persian-lip-sync-wav2lip"
+title: "Persian Lip-Sync with Wav2Lip and wav2vec2"
+tagline: "Adapting Wav2Lip to Persian speech with a frozen Persian wav2vec2 speech encoder."
+summary: "A Persian audio-visual lip-sync pipeline that pairs Wav2Lip with a frozen Persian wav2vec2 model and the SLPL/AV_Dataset to align Persian speech with talking-face video."
+category: "audio"
+year: "2025"
+featured: true
+order: 2
+metrics:
+  - label: "Speech encoder"
+    value: "Frozen Persian wav2vec2"
+  - label: "Video generator"
+    value: "Wav2Lip"
+  - label: "Training data"
+    value: "SLPL/AV_Dataset"
+stack:
+  - "Python"
+  - "PyTorch"
+  - "Wav2Lip"
+  - "wav2vec2"
+  - "Hugging Face Transformers"
+  - "Audio-Visual Modeling"
+architectureSteps:
+  - step: "Frozen Persian speech encoder"
+    detail: "Extract phonetic speech representations from Persian audio using a frozen Persian wav2vec2 model."
+  - step: "Lip-sync generation"
+    detail: "Condition Wav2Lip on the adapted speech representation to generate mouth motion synchronized with Persian audio."
+  - step: "Training and evaluation"
+    detail: "Train and evaluate the pipeline on the Persian audio-visual SLPL/AV_Dataset."
+---
+
+## Problem
+
+Most open lip-sync systems are trained on English audio and rely on English-centric speech features. Applying them directly to Persian speech produces mismatched mouth shapes because Persian phonemes and vowel patterns differ from English. The goal was to adapt the Wav2Lip generation pipeline to Persian without training a large speech backbone from scratch.
+
+## Architecture & Approach
+
+- **Audio branch:** use a frozen Persian `wav2vec2` model to convert Persian audio into rich phonetic representations. Freezing the encoder keeps training efficient while leveraging Persian speech knowledge.
+- **Visual branch:** Wav2Lip takes the speech representation and a face video frame sequence to synthesize lip motion aligned with the audio.
+- **Dataset:** training and evaluation use `SLPL/AV_Dataset`, a Persian audio-visual dataset.
+- **Pipeline:** audio preprocessing, speech feature extraction, face detection and alignment, and lip-sync inference are packaged as a repeatable workflow.
+
+## Challenges & Results
+
+- **Cross-lingual mismatch:** replacing English-centric audio features with Persian `wav2vec2` features was the key adaptation step for Persian phoneme alignment.
+- **Training cost:** keeping the speech encoder frozen dramatically reduces the number of trainable parameters and makes experimentation practical on limited GPU resources.
+- **Dataset constraints:** `SLPL/AV_Dataset` guided how clips were prepared, aligned, and evaluated for Persian speakers.
+- **Outcome:** a working Persian lip-sync pipeline built on Wav2Lip and a frozen Persian `wav2vec2` encoder, ready for further fine-tuning and qualitative review. No live model inference is exposed on this site.

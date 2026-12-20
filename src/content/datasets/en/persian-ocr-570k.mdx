@@ -1,0 +1,76 @@
+---
+lang: "en"
+slugKey: "persian-ocr-570k"
+title: "Persian Character OCR Dataset (570K Images)"
+summary: "A curated dataset of 570,000 labeled Persian character images for training and benchmarking optical character recognition models, with a reproducible LeNet baseline that reaches 91% accuracy."
+type: "dataset"
+task: "Optical Character Recognition (OCR)"
+size: "570,000 images"
+format: "PNG images + CSV manifest"
+license: "CC BY 4.0"
+year: "2024"
+featured: true
+order: 1
+huggingfaceUrl: "TODO_USER_LINK"
+tags: ["Persian", "OCR", "Computer Vision", "Character Classification", "Deep Learning"]
+bibtex: |
+  @misc{mohammadi_persian_ocr_570k,
+    author = {Mostafa Mohammadi},
+    title = {Persian Character OCR Dataset (570K Images)},
+    year = {2024},
+    howpublished = {Open-source dataset},
+    note = {570,000 labeled Persian character images with a LeNet baseline at 91\% accuracy}
+  }
+sampleColumns: ["image_id", "character", "unicode", "split"]
+sampleRows:
+  - ["ocr_000001.png", "ا", "U+0627", "train"]
+  - ["ocr_000002.png", "ب", "U+0628", "train"]
+  - ["ocr_000003.png", "پ", "U+067E", "train"]
+  - ["ocr_000004.png", "ک", "U+06A9", "val"]
+  - ["ocr_000005.png", "گ", "U+06AF", "test"]
+---
+
+## Overview
+
+Optical character recognition for Persian documents starts with a deceptively hard step: telling one Persian character apart from another. Many letters share the same skeleton and differ only by dots, strokes, or small shape changes, while variation in size, noise, and rendering style makes the classification problem harder. The Persian Character OCR Dataset brings together 570,000 labeled character images in a single, consistently organized collection for character-level training and benchmarking.
+
+The dataset is designed for reproducibility. Each image is paired with its character label and Unicode code point, and the collection is split into train, validation, and test partitions so that reported results can be compared directly. A LeNet-style convolutional baseline trained on the dataset reaches **91% accuracy**, providing a clear reference point for stronger architectures.
+
+## Dataset Structure
+
+Each record in the CSV manifest describes one character image:
+
+- `image_id` is the relative path or file name of the image.
+- `character` is the Persian character label shown in the image.
+- `unicode` records the corresponding Unicode code point, which avoids ambiguity between visually similar Arabic and Persian forms.
+- `split` marks the partition: `train`, `val`, or `test`.
+
+Images are stored as PNG files and are intended to be resized and normalized to a fixed input resolution by the training pipeline. The manifest keeps identity, label, and split information separate from image encoding so the dataset can be exported to frameworks such as PyTorch, TensorFlow, or Hugging Face Datasets without changing the source files.
+
+The sample rows below illustrate the schema with representative Persian characters. They are preview records, not a random sample with reported frequencies.
+
+## Baseline Model and Results
+
+The published baseline uses a compact LeNet-style convolutional neural network:
+
+1. **Input preprocessing:** each character image is converted to grayscale, resized to a fixed square resolution, and normalized to zero mean and unit variance.
+2. **Feature extraction:** stacked convolutional and pooling layers learn local stroke and dot patterns while reducing spatial resolution.
+3. **Classification:** fully connected layers map the learned features to the set of Persian character classes, trained with cross-entropy loss.
+4. **Evaluation:** the trained model is evaluated on the held-out test split, where it reaches **91% accuracy**.
+
+Because the baseline is intentionally small, it is easy to reproduce on a single GPU and serves as a sanity check for preprocessing and label handling before experimenting with deeper CNNs, Vision Transformers, or augmentation-heavy recipes.
+
+## Intended Uses
+
+- Training and benchmarking Persian character classifiers and OCR front ends.
+- Comparing preprocessing choices, architectures, and augmentation strategies under a fixed split.
+- Building synthetic or semi-synthetic OCR training pipelines.
+- Teaching convolutional neural networks with a real, non-English classification task.
+
+## Limitations
+
+The dataset targets **isolated character recognition**, not full-page OCR. Real documents also require page layout analysis, line segmentation, character localization, and language modeling to recover correct words and sentences. Performance on scanned historical documents, unusual fonts, or heavily degraded images may differ from the reported baseline, so domain-specific validation is recommended before production deployment.
+
+## Citation
+
+If you use this dataset in academic work, please cite it using the BibTeX entry provided in the dataset metadata. The release is intended to be shared with clear attribution to Mostafa Mohammadi and the dataset title above.

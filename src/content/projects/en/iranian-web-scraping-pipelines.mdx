@@ -1,0 +1,50 @@
+---
+lang: "en"
+slugKey: "iranian-web-scraping-pipelines"
+title: "Large-Scale Iranian Web Scraping Pipelines"
+tagline: "Automated crawlers turning Divar, ZarMovie, MelkIrani, and Iranian news into structured datasets."
+summary: "A collection of automated crawlers and data-cleaning pipelines built for Divar, ZarMovie, MelkIrani, and Iranian news sources to produce structured Persian datasets at scale."
+category: "data"
+year: "2024"
+featured: true
+order: 6
+metrics:
+  - label: "Sources"
+    value: "Divar, ZarMovie, MelkIrani, News"
+  - label: "Output"
+    value: "Structured Persian datasets"
+  - label: "Mode"
+    value: "Automated crawling"
+stack:
+  - "Python"
+  - "Web Scraping"
+  - "Data Cleaning"
+  - "SQL"
+  - "Linux"
+  - "Automation"
+architectureSteps:
+  - step: "Source-specific crawlers"
+    detail: "Build dedicated crawlers for marketplaces, media catalogs, real-estate listings, and news websites."
+  - step: "Cleaning and deduplication"
+    detail: "Normalize Persian text, parse structured fields, and remove duplicate or malformed records."
+  - step: "Storage and export"
+    detail: "Persist cleaned records in SQL databases and export analysis-ready datasets."
+---
+
+## Problem
+
+Persian web data is fragmented across classifieds, media catalogs, real-estate portals, and news sites, each with its own page structure, pagination, and inconsistent text formatting. Collecting enough clean data for NLP experiments, market analysis, or dataset curation by hand is not practical. The project builds automated scrapers that turn those sources into structured Persian records.
+
+## Architecture & Approach
+
+- **Source-specific crawlers:** each target — Divar, ZarMovie, MelkIrani, and Iranian news sources — gets a dedicated crawler that understands its URL patterns, pagination, and record fields.
+- **Scheduling and resilience:** crawlers run on a Linux environment with retry handling, polite request pacing, and logging so long collection runs can recover from transient failures.
+- **Normalization and deduplication:** Persian text is normalized, dates and numeric fields are parsed into consistent formats, and duplicate or incomplete records are removed.
+- **Storage and export:** cleaned records are stored in SQL databases and exported as structured files ready for analysis and downstream dataset work.
+
+## Challenges & Results
+
+- **Frequent layout changes:** Iranian sites update markup without notice, so selectors are kept modular and validated with sanity checks on extracted fields.
+- **Persian text cleanup:** mixing Persian and Arabic characters, half-spaces, and unstructured descriptions required a dedicated normalization layer before storage.
+- **Scale and rate limits:** larger crawls are split into resumable jobs with throttling so collection can run reliably without overwhelming a single source.
+- **Outcome:** a reusable set of automated crawling and cleaning pipelines that produce structured Persian datasets from Divar, ZarMovie, MelkIrani, and news sources, feeding later NLP and dataset curation work.

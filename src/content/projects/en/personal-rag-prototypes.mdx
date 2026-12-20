@@ -1,0 +1,51 @@
+---
+lang: "en"
+slugKey: "personal-rag-prototypes"
+title: "Personal RAG Prototypes"
+tagline: "Lightweight retrieval-augmented generation over personal knowledge with vector search and LLMs."
+summary: "Experimental retrieval-augmented generation prototypes that pair a vector database with LLMs for grounded question answering over personal document collections."
+category: "nlp"
+year: "2025"
+featured: false
+order: 4
+metrics:
+  - label: "Retrieval"
+    value: "Vector database"
+  - label: "Generation"
+    value: "Grounded LLM Q&A"
+  - label: "Domain"
+    value: "Personal knowledge"
+stack:
+  - "Python"
+  - "Vector Database"
+  - "LLMs"
+  - "Embeddings"
+  - "Semantic Search"
+  - "RAG Pipelines"
+architectureSteps:
+  - step: "Ingestion and chunking"
+    detail: "Split personal documents into overlapping chunks and compute embeddings for each chunk."
+  - step: "Vector retrieval"
+    detail: "Store embeddings in a vector database and retrieve the most relevant passages for a user question."
+  - step: "Grounded generation"
+    detail: "Pass retrieved context to an LLM with prompts that keep answers tied to the source material."
+---
+
+## Problem
+
+Personal knowledge is scattered across notes, articles, PDFs, and saved references, making it hard to find the right passage when writing or making decisions. Fine-tuning an LLM for every private document collection is expensive and quickly goes stale. The prototype explores a lighter approach: retrieve relevant passages at question time and let the LLM answer from them.
+
+## Architecture & Approach
+
+- **Ingestion:** documents are parsed, cleaned, and split into overlapping chunks so that retrieved passages remain readable and self-contained.
+- **Embedding and storage:** each chunk is embedded with a sentence-embedding model and stored in a vector database together with lightweight metadata such as source and title.
+- **Retrieval:** a user question is embedded with the same model and matched against stored chunks using semantic similarity.
+- **Grounded generation:** the top passages are inserted into a constrained prompt that asks the LLM to answer only from the provided context and to say when the context is insufficient.
+- **Iteration:** different chunk sizes, overlap sizes, and retrieval depths were tested against a small set of real personal questions.
+
+## Challenges & Results
+
+- **Chunking trade-offs:** chunks that are too small lose context, while chunks that are too large crowd the prompt and blur similarity. Overlapping chunks with a moderate size gave the best balance in early tests.
+- **Hallucination control:** explicit instructions to cite or admit missing context reduced unsupported answers, though retrieval quality remained the main bottleneck.
+- **Staying lightweight:** the prototype avoids heavy infrastructure and keeps ingestion, indexing, and querying runnable locally with a small set of dependencies.
+- **Outcome:** a set of working RAG prototypes for semantic search and grounded question answering over personal documents, providing a foundation for more advanced retrieval strategies.

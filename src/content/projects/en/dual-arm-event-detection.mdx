@@ -1,0 +1,54 @@
+---
+lang: "en"
+slugKey: "dual-arm-event-detection"
+title: "Dual-Arm Persian Social Event Detection"
+tagline: "Turning 400K+ daily Persian social messages into verified event intelligence."
+summary: "A production event-detection pipeline built at IranDoc that combines same-day clustering, NER and date extraction, and LLM verification to surface emerging Persian social events with 80% precision."
+category: "nlp"
+year: "2025"
+featured: true
+order: 1
+metrics:
+  - label: "Daily message volume"
+    value: "400K+"
+  - label: "Precision"
+    value: "80%"
+  - label: "Detection arms"
+    value: "Clustering + NER + LLM"
+stack:
+  - "Python"
+  - "bge-m3"
+  - "Transformers"
+  - "Hugging Face"
+  - "NER"
+  - "Clustering"
+  - "LLM Verification"
+architectureSteps:
+  - step: "Same-day clustering"
+    detail: "Group near-duplicate and topically related Persian social messages published within the same day window."
+  - step: "NER and date extraction"
+    detail: "Extract people, organizations, locations, and temporal references to anchor each candidate event."
+  - step: "LLM verification"
+    detail: "Use a language model as a verifier to accept or reject candidate events and produce structured event summaries."
+---
+
+## Problem
+
+Persian social platforms produce hundreds of thousands of short, noisy, and rapidly evolving messages every day. Media monitoring teams need to spot emerging events on the same day they happen, not days later, while avoiding duplicate posts, rumors, and automated amplification. At IranDoc, the challenge was to build a production pipeline that could process more than 400,000 messages per day and deliver event candidates with high precision across informal Persian text.
+
+## Architecture & Approach
+
+The system uses a dual-arm design that pairs statistical grouping with linguistic verification:
+
+1. **Clustering arm:** same-day messages are normalized, embedded, and clustered so that multiple reports about the same event collapse into a single candidate.
+2. **Language arm:** named entity recognition and date extraction pull out the people, places, organizations, and time references that define an event.
+3. **LLM verification:** candidate clusters are passed to an LLM verifier that checks coherence, rejects noise, and produces a clear structured summary.
+
+A Persian fine-tuned `bge-m3` sentence-embedding model supports semantic grouping, and an X and Telegram bot-detection pipeline filters automated accounts before their messages can distort event signals. The fine-tuned embedding model was released on Hugging Face as part of the open-source work around the project.
+
+## Challenges & Results
+
+- **Informal Persian at scale:** messages mix Persian, English tokens, emojis, misspellings, and platform-specific slang. Normalization and a Persian-tuned embedding model were essential for reliable clustering.
+- **Precision over raw recall:** an LLM verification stage sits between clustered candidates and the final event feed, which keeps noisy and duplicate items out of downstream reports.
+- **Operational throughput:** the pipeline handles 400K+ messages per day and reaches 80% precision in production.
+- **Bot noise:** separate detection pipelines for X and Telegram reduce the influence of coordinated automated accounts on event detection.

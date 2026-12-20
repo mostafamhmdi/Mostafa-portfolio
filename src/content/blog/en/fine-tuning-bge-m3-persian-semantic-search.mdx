@@ -1,0 +1,175 @@
+---
+lang: "en"
+slugKey: "fine-tuning-bge-m3-persian-semantic-search"
+title: "Fine-Tuning BGE-M3 for Persian Semantic Search"
+description: "A practical deep dive into adapting BGE-M3 to Persian with contrastive learning: training pairs, the InfoNCE objective, a PyTorch and Hugging Face training step, and retrieval evaluation."
+pubDate: 2026-02-10
+tags: ["Persian NLP", "BGE-M3", "Sentence Embeddings", "PyTorch", "Semantic Search"]
+readingTime: "9 min read"
+draft: false
+---
+
+Persian semantic search is easy to demo and hard to make reliable. A multilingual embedding model will happily return neighbors for a Persian query, but those neighbors often share topic words without capturing the actual intent, or they scatter paraphrases of the same sentence across the vector space. The fix is not a new architecture from scratch. It is a focused fine-tuning pass on BGE-M3 with Persian training pairs, a clean contrastive objective, and an evaluation loop that reflects real retrieval.
+
+This post walks through the recipe I use for Persian sentence embeddings: how BGE-M3 represents text, how to build query-positive-negative triplets, how the InfoNCE loss works, and how to implement a training step with PyTorch and Hugging Face Transformers.
+
+## Why Persian Search Needs Its Own Embedding Model
+
+General multilingual models see Persian during pretraining, but pretraining is not the same as retrieval training. Persian text brings a specific set of failure modes:
+
+- **Character variants:** Arabic `ي` and `ك` appear alongside Persian `ی` and `ک` in the same document. Without normalization, identical words can produce different token sequences.
+- **Half-spaces and spacing:** words like `میشود` and `می شود` carry the same meaning but use different spacing. Inconsistent tokenization weakens lexical and semantic matching.
+- **Informal spelling:** social messages and classifieds contain stretched words, missing spaces, emoji, and mixed English tokens. A model tuned only on formal prose can miss these paraphrases.
+- **Domain vocabulary:** names of Iranian organizations, places, and events are often rare or absent in multilingual retrieval datasets.
+
+Fine-tuning on in-domain Persian pairs teaches the model which distinctions matter for search: a query about an emerging event should be closer to a report on that event than to an unrelated post that happens to mention the same city.
+
+## How BGE-M3 Represents a Sentence
+
+BGE-M3 is a multilingual embedding model with a large XLM-RoBERTa-style backbone. For dense retrieval, it encodes the input sequence and uses the final hidden state of the special `[CLS]` token as the sentence representation. The resulting vector has 1024 dimensions and is L2-normalized so that the dot product of two vectors equals their cosine similarity.
+
+That gives a simple interface:
+
+1. Tokenize a batch of Persian texts with the model's tokenizer.
+2. Run the encoder and take `last_hidden_state[:, 0]`.
+3. Normalize each vector to unit length.
+
+The original BGE-M3 release also supports sparse lexical weights and multi-vector matching. For a focused Persian dense retriever, fine-tuning the `[CLS]` embedding is enough and keeps the serving stack simple.
+
+## Building Persian Training Triplets
+
+Contrastive training needs three things for every query: a relevant passage and one or more non-relevant passages. Good Persian triplets come from three sources.
+
+### Natural pairs
+
+Mine pairs that are already semantically linked: article titles with their bodies, question-answer pairs from Persian forums, and near-paraphrase sentences from curated corpora. These pairs are cheap and teach broad topical alignment.
+
+### Retrieval pairs
+
+Use an earlier checkpoint to retrieve the top passages for real Persian queries, then keep the passages that were judged relevant. Search logs and event clusters are especially valuable because they reflect the distribution the production retriever will actually see.
+
+### Hard negatives
+
+Random negatives are too easy: after a few hundred steps, the model separates them trivially. Hard negatives are topically related passages that were retrieved for the query but are not actually relevant. They force the model to learn fine-grained differences, such as two different events in the same city on the same day.
+
+Two safeguards matter during negative mining. First, remove near-duplicates of the positive passage before treating them as negatives, otherwise the model is penalized for predicting similarity where similarity is correct. Second, normalize text consistently across queries, positives, and negatives so the model cannot cheat by detecting formatting artifacts.
+
+### A practical Persian normalizer
+
+Apply the same normalization at training time and inference time:
+
+- Map Arabic `ي` and `ك` to Persian `ی` and `ک`.
+- Remove Arabic diacritics and tatweel.
+- Standardize half-spaces and repeated whitespace.
+- Convert Persian and Arabic digits to a single digit set when the task benefits from it.
+- Strip control characters and HTML fragments left over from scraping.
+
+## The InfoNCE Objective
+
+Suppose a query encoder produces a normalized vector $q$, its positive passage produces $p^{+}$, and we have $K$ negative passages $p_1^{-}, \ldots, p_K^{-}$. Let $\operatorname{sim}(a, b) = a^\top b$ be cosine similarity and let $\tau$ be a temperature that controls how sharply the model separates positives from negatives. The InfoNCE loss for one query is:
+
+$$
+\mathcal{L}_{\text{InfoNCE}}
+= -\log
+\frac{
+  \exp\!\left(\operatorname{sim}(q, p^{+}) / \tau\right)
+}{
+  \exp\!\left(\operatorname{sim}(q, p^{+}) / \tau\right)
+  +
+  \sum_{j=1}^{K}
+  \exp\!\left(\operatorname{sim}(q, p_j^{-}) / \tau\right)
+}
+$$
+
+Minimizing this loss pushes the query toward its positive and away from every negative. A temperature around 0.05 is a common starting point for sentence-embedding fine-tuning. Very high temperatures make the distribution nearly uniform and slow learning; very low temperatures make the gradients dominated by the hardest negative and can destabilize training.
+
+In practice, the denominator is computed over the positive plus all $K$ negatives, and the label for every query is always index 0. That turns the loss into a standard cross-entropy call over a logits tensor of shape `[batch, 1 + K]`.
+
+## Implementing InfoNCE with PyTorch and Hugging Face
+
+The following example shows the core encoder wrapper and loss. It keeps the pooling logic explicit and follows BGE-M3's `[CLS]` representation.
+
+```python
+import torch
+import torch.nn.functional as F
+from transformers import AutoModel, AutoTokenizer
+
+MODEL_ID = "BAAI/bge-m3"
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def load_encoder(model_id: str = MODEL_ID):
+    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    model = AutoModel.from_pretrained(model_id).to(DEVICE)
+    return tokenizer, model
+
+
+def encode_texts(texts, tokenizer, model, max_length: int = 512):
+    batch = tokenizer(
+        texts,
+        padding=True,
+        truncation=True,
+        max_length=max_length,
+        return_tensors="pt",
+    ).to(DEVICE)
+    outputs = model(**batch)
+    # BGE-M3 dense embeddings use the [CLS] token, not mean pooling.
+    cls_embeddings = outputs.last_hidden_state[:, 0]
+    return F.normalize(cls_embeddings, p=2, dim=-1)
+
+
+def info_nce_loss(query, positive, negatives, temperature: float = 0.05):
+    # Shapes: query/positive [batch, dim], negatives [batch, num_negatives, dim]
+    positive_logits = (query * positive).sum(dim=-1, keepdim=True) / temperature
+    negative_logits = torch.einsum("bd,bnd->bn", query, negatives) / temperature
+    logits = torch.cat([positive_logits, negative_logits], dim=1)
+    targets = torch.zeros(query.size(0), dtype=torch.long, device=query.device)
+    return F.cross_entropy(logits, targets)
+```
+
+A minimal training loop looks like this. Each batch supplies a list of queries, a list of positive passages, and a list of negative lists, where each query has the same number of negatives so the tensors stack cleanly.
+
+```python
+tokenizer, model = load_encoder()
+optimizer = torch.optim.AdamW(model.parameters(), lr=2e-5, weight_decay=0.01)
+model.train()
+
+for step, (queries, positives, negatives) in enumerate(train_loader):
+    query_vecs = encode_texts(queries, tokenizer, model)
+    positive_vecs = encode_texts(positives, tokenizer, model)
+    negative_vecs = torch.stack(
+        [encode_texts(negative_group, tokenizer, model) for negative_group in negatives],
+        dim=1,
+    )
+
+    loss = info_nce_loss(query_vecs, positive_vecs, negative_vecs)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    optimizer.step()
+    optimizer.zero_grad()
+
+    if step % 50 == 0:
+        print(f"step {step:04d} | loss {loss.item():.4f}")
+```
+
+For evaluation, switch to `model.eval()` and wrap encoding in `torch.no_grad()`. If GPU memory is tight, encode queries and passages in smaller batches and accumulate the embeddings before computing the loss or the retrieval metrics.
+
+## Evaluating Retrieval Quality
+
+A falling training loss is not evidence that search improved. Evaluate with a held-out set of real Persian queries and a corpus of candidate passages. Three metrics cover most needs:
+
+- **Recall@k:** the fraction of queries for which the relevant passage appears in the top `k` results. It measures whether the retriever surfaces the right document at all.
+- **MRR@10:** the mean reciprocal rank of the first relevant result in the top 10. It rewards putting the best passage near the top.
+- **nDCG@10:** a graded ranking metric that accounts for the positions of multiple relevant passages. It is useful when a query has several acceptable answers.
+
+For semantic similarity, compute the Spearman correlation between model cosine scores and human judgments on a Persian pair dataset. If the model improves retrieval but hurts similarity, or the reverse, the training pairs are probably skewed toward one task. Add a small amount of similarity-style data and re-run the evaluation before shipping.
+
+## Operational Lessons Learned
+
+1. **Normalize everywhere.** The most common cause of a training-serving mismatch is a normalizer applied to training pairs but not to live queries.
+2. **Mine hard negatives after the first checkpoint.** Negatives from a model trained for a few steps are much more informative than negatives from the base model.
+3. **Watch false negatives.** Near-duplicate positives labeled as negatives teach the model to push paraphrases apart. Deduplicate aggressively.
+4. **Version the data and the tokenizer together.** A model checkpoint without its exact tokenizer settings and truncation length is hard to reproduce.
+5. **Keep hybrid retrieval as a safety net.** Dense embeddings capture meaning, but rare names and exact product codes still benefit from lexical matching.
+
+Fine-tuning BGE-M3 for Persian is not about training a large model from scratch. It is about giving a strong multilingual encoder the right Persian pairs and a clean objective, then measuring the result on the retrieval tasks that matter.

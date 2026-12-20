@@ -1,0 +1,117 @@
+---
+lang: "en"
+slugKey: "scaling-persian-event-detection-400k-messages"
+title: "Scaling Persian Event Detection to 400K+ Messages a Day"
+description: "Inside the dual-arm architecture behind a production Persian event-detection pipeline: same-day clustering, NER and date extraction, LLM verification, bot filtering, and operating at 400K+ messages per day with 80% precision."
+pubDate: 2026-03-05
+tags: ["Persian NLP", "Event Detection", "LLM", "Clustering", "System Design"]
+readingTime: "8 min read"
+draft: false
+---
+
+Every day, hundreds of thousands of Persian social messages report something happening: an announcement, an accident, a policy change, a protest, a market shift. Most of those messages are duplicates, reactions, jokes, or automated amplification. A media-monitoring team does not need another feed of 400,000 posts. It needs a short list of verified events, delivered on the same day they emerge.
+
+At IranDoc, I work as the sole AI developer on a production pipeline that does exactly that: it processes **400K+ Persian messages per day** and surfaces event candidates with **80% precision**. This post explains the architecture that made it work, why a single model was not enough, and what it takes to run the pipeline reliably every day.
+
+## The Problem with Real-Time Persian Event Detection
+
+Event detection from social media is usually framed as a classification or sequence-labeling task. In production, it is a filtering and grouping problem first. The system sees a stream of short, informal Persian messages from platforms such as X and Telegram, and must answer three questions for every emerging story:
+
+1. **Is this an event or just chatter?** Rumors, opinions, ads, and jokes all look like text and all mention real entities.
+2. **Which messages belong together?** A single event may be described in hundreds of posts with different wording, spelling, and detail.
+3. **What actually happened, and when and where?** A useful event record needs a concise summary plus the people, organizations, places, and dates involved.
+
+Persian makes each step harder. Messages mix Persian and English tokens, use Arabic and Persian character variants, omit half-spaces, contain emoji, and rely on informal spelling that changes from one community to another. A pipeline tuned on clean news text breaks on this input.
+
+## Design Constraints at 400K+ Messages a Day
+
+The pipeline has to run on a daily cadence without a large research team. That imposes four constraints:
+
+- **Throughput:** embedding, clustering, entity extraction, and LLM calls must fit inside the daily processing window for more than 400,000 messages.
+- **Precision first:** a noisy event feed erodes trust quickly. It is better to surface fewer events than to flood reviewers with duplicates and false alarms.
+- **Cost control:** LLM calls are expensive relative to embedding or classical NLP steps, so they should only see a small, pre-filtered set of candidates.
+- **Inspectability:** when an event is rejected or accepted, the team needs to understand which messages and signals drove the decision.
+
+Those constraints point away from a single giant classifier and toward a layered pipeline where cheap stages remove volume and an expensive stage makes the final judgment.
+
+## The Dual-Arm Architecture
+
+The pipeline uses two complementary detection arms followed by a verification stage. The arms are deliberately different: one groups messages statistically, while the other extracts structured linguistic facts. Their outputs are combined before an LLM reviews the candidate event.
+
+### Arm One: Same-Day Clustering
+
+The first arm collapses volume by grouping messages published within the same day that describe the same underlying event.
+
+1. **Ingest and normalize:** each incoming message is cleaned, normalized for Persian character variants and spacing, and deduplicated against exact repeats.
+2. **Embed:** a Persian fine-tuned `bge-m3` sentence-embedding model converts each message into a dense vector. Messages about the same event land close together even when they share few exact keywords.
+3. **Cluster:** messages are clustered within same-day windows, so a breaking story produces one candidate cluster instead of hundreds of near-duplicates.
+4. **Score and select:** each cluster is scored by size, coherence, and source diversity. Clusters that look like spam, ads, or repetitive bot output are down-ranked or dropped.
+
+The same-day window is essential. Allowing messages to drift across weeks increases the chance that unrelated updates get merged into one cluster, while too narrow a window misses slow-building stories. In practice, same-day grouping keeps clusters coherent and matches the operational goal of surfacing events quickly.
+
+### Arm Two: NER and Date Extraction
+
+Clustering tells us that a group of messages is about the same thing, but not what that thing is. The second arm extracts structured facts from the candidate messages:
+
+- **Named entities:** people, organizations, cities, provinces, and other locations mentioned in the cluster.
+- **Dates and time expressions:** explicit dates, relative expressions such as "today" or "last night", and publication timestamps that anchor the event in time.
+- **Event cues:** action verbs and phrases that distinguish an event from an opinion, question, or advertisement.
+
+Entity extraction runs over the messages in each cluster and aggregates votes across them. A location mentioned by many independent messages is a stronger signal than a location mentioned once in a low-quality post. The extracted entities and dates become structured fields that the verifier can check and that downstream consumers can filter on.
+
+### Combining the Arms
+
+Each candidate event carries both signals:
+
+- the cluster's message list, size, time span, and source diversity from the clustering arm;
+- the aggregated entities, dates, and event cues from the linguistic arm.
+
+This combination is what makes the pipeline robust. Clustering handles paraphrase and volume; NER and date extraction handle specificity. A cluster with many messages but no concrete event cues can be rejected as chatter. A single message with strong entities can still be promoted if it is credible and not duplicated.
+
+## The LLM Verification Layer
+
+LLM verification sits at the narrowest point of the funnel. Only clustered, entity-enriched candidates reach this stage, which keeps the number of LLM calls small and the cost predictable.
+
+The verifier receives a compact representation of each candidate: a sample of representative messages from the cluster, the cluster statistics, and the extracted entities and dates. It then decides whether the candidate is a genuine event, rejects noise and duplicates, and writes a concise structured summary. Typical checks include:
+
+- **Coherence:** do the sampled messages describe the same occurrence, or has the cluster merged two unrelated stories?
+- **Event vs non-event:** is this a real-world happening, or commentary, speculation, or an advertisement?
+- **Grounding:** are the names, places, and dates in the summary supported by the messages?
+- **Duplication:** does another candidate in the same day already describe this event?
+
+If the verifier rejects a candidate, it also provides a short reason. Those reasons are logged and reviewed, which turns the verification layer into an ongoing source of evaluation data rather than a black box.
+
+## Filtering Bot Amplification
+
+Social platforms are not neutral sensors. Automated accounts can amplify a hashtag, repost the same claim, or manufacture the appearance of a grassroots event. If bot posts enter the clustering arm unchecked, they distort cluster size, source diversity, and the verifier's view of consensus.
+
+To counter this, the pipeline includes a bot-detection stage for X and Telegram. Accounts are scored using behavioral signals such as posting cadence, repetition, account metadata, and coordination patterns, and messages from likely automated accounts are down-weighted or filtered before they can dominate a cluster. This does not eliminate manipulation, but it keeps automated amplification from being mistaken for independent corroboration.
+
+## Operating the Pipeline in Production
+
+A daily pipeline processing 400K+ messages is a data system as much as a modeling system. Several operational practices keep it reliable:
+
+- **Batch processing with checkpoints:** ingestion, normalization, embedding, clustering, and extraction run in stages, with persisted intermediate outputs so a failure in a later stage does not require reprocessing everything.
+- **Idempotent runs:** every message and cluster has stable identifiers, so rerunning a day's batch does not create duplicate events or duplicate embeddings.
+- **Embedding cache:** message embeddings are stored and reused for clustering and similarity checks rather than recomputed from scratch.
+- **Bounded LLM usage:** candidate sampling and cluster compression keep prompts compact and costs stable as message volume grows.
+- **Monitoring and review:** daily dashboards track throughput, rejection reasons, cluster sizes, and sampled event quality. Reviewer feedback feeds back into normalization rules, embedding training pairs, and verifier prompts.
+
+These practices matter more than any single model choice. Most production failures come from silent data issues, stale caches, or unmonitored distribution shifts, not from a missing architecture trick.
+
+## Precision vs Recall: What 80% Precision Means
+
+The pipeline reports **80% precision** on surfaced events. In plain terms, roughly four out of five events that reach the final feed are genuine, correctly grounded events according to review. That is a deliberate trade-off.
+
+A high-recall system that surfaces every plausible cluster would overwhelm reviewers and make the feed untrustworthy. By using clustering to consolidate duplicates, NER and date extraction to demand concrete event details, and LLM verification to reject non-events, the pipeline spends its recall budget on candidates that have a real chance of being correct. Precision is also easier to reason about operationally: a false event costs reviewer time and credibility, while a missed low-signal event may surface again through other messages later in the day.
+
+## Lessons Learned
+
+1. **Let cheap stages do the heavy lifting.** Embeddings and clustering remove most of the volume before any expensive model sees the data.
+2. **Use language tools where they are precise.** NER and date extraction give the verifier concrete anchors that a pure text classifier lacks.
+3. **Make the LLM a verifier, not the first reader.** Sending 400K raw messages to an LLM is neither affordable nor necessary. Sending a few hundred compact candidates is.
+4. **Treat bots as a data-quality problem.** An event signal is only as good as the independence of the accounts behind it.
+5. **Normalize Persian relentlessly.** Character variants, spacing, and informal spelling cause more real-world errors than model capacity.
+6. **Design for inspection.** Logging rejection reasons and cluster evidence makes the system debuggable and gives reviewers a reason to trust it.
+
+Event detection at this scale is not about a single breakthrough model. It is about arranging simple components in the right order so each one does the job it is best at, and then operating that pipeline carefully enough that its output is worth reading every morning.

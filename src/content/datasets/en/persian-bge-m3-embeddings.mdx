@@ -1,0 +1,114 @@
+---
+lang: "en"
+slugKey: "persian-bge-m3-embeddings"
+title: "Persian Fine-Tuned BGE-M3 Embedding Model"
+summary: "A Persian-adapted BGE-M3 sentence-embedding model fine-tuned for semantic similarity and retrieval, published on Hugging Face for dense Persian search, RAG, and clustering."
+type: "model"
+task: "Sentence Embeddings & Semantic Search"
+size: "568M parameters · 1024-d embeddings"
+format: "PyTorch / Safetensors (Hugging Face Transformers)"
+license: "MIT"
+year: "2025"
+featured: true
+order: 2
+huggingfaceUrl: "TODO_USER_LINK"
+tags: ["Persian", "bge-m3", "Sentence Embeddings", "Semantic Search", "RAG", "Hugging Face"]
+bibtex: |
+  @misc{mohammadi_persian_bge_m3,
+    author = {Mostafa Mohammadi},
+    title = {Persian Fine-Tuned BGE-M3 Sentence Embedding Model},
+    year = {2025},
+    howpublished = {Hugging Face},
+    note = {Fine-tuned for Persian semantic similarity and retrieval}
+  }
+sampleColumns: ["query", "passage", "expected_match", "illustrative_cosine"]
+sampleRows:
+  - ["پردازش زبان طبیعی فارسی", "مدل‌های زبانی برای تحلیل متن فارسی", "high", "0.87"]
+  - ["تشخیص رویداد اجتماعی", "شناسایی رویدادهای نوظهور در شبکه‌های اجتماعی", "high", "0.84"]
+  - ["بازیابی معنایی اسناد", "جست‌وجوی برداری بر پایه شباهت معنایی", "high", "0.82"]
+  - ["تشخیص رویداد اجتماعی", "دستور پخت غذای سنتی", "low", "0.21"]
+  - ["بازیابی معنایی اسناد", "پیش‌بینی قیمت ارز", "low", "0.18"]
+---
+
+## Overview
+
+Semantic search in Persian needs more than a good multilingual model. Persian queries and documents are full of half-spaces, Arabic and Persian character variants, informal spellings, and domain-specific terms that generic embeddings often blur together. This model adapts BAAI's BGE-M3 to Persian through contrastive fine-tuning, producing a 1024-dimensional dense sentence embedding that places semantically related Persian texts close together in vector space.
+
+The model was developed as part of the production event-detection work at IranDoc, where it supports same-day clustering of social messages and semantic retrieval. It is published on Hugging Face for researchers and engineers building Persian search, RAG pipelines, deduplication, and topic clustering systems.
+
+## Model Details
+
+- **Base model:** `BAAI/bge-m3`, a multilingual embedding model built on a large XLM-RoBERTa-style backbone.
+- **Embedding type:** dense sentence embeddings with 1024 dimensions, L2-normalized for cosine similarity.
+- **Pooling:** the `[CLS]` token representation of the final hidden state, following BGE-M3's dense retrieval design.
+- **Maximum context:** up to 8192 tokens in the base architecture, though practical Persian search pipelines often truncate to 512 tokens for speed.
+- **Fine-tuning objective:** contrastive learning over Persian query-positive pairs with hard negatives and an InfoNCE-style loss.
+- **License:** MIT, inherited from the BGE-M3 base model.
+
+The release focuses on the dense embedding output. Sparse lexical weights and multi-vector ColBERT-style outputs from the original BGE-M3 architecture are outside the scope of this fine-tuned Persian dense model.
+
+## Training Approach
+
+Persian training pairs were built from three sources:
+
+1. **Natural pairs:** titles linked to their articles or documents, question-answer pairs, and near-paraphrase sentences from Persian corpora.
+2. **Retrieval pairs:** queries paired with known relevant passages, including messages grouped into the same event cluster.
+3. **Hard negatives:** topically related but non-relevant passages retrieved by an earlier checkpoint, which force the model to learn finer distinctions between Persian texts.
+
+Text normalization was applied consistently to queries, positives, and negatives: Arabic `ي` and `ك` were mapped to Persian `ی` and `ک`, diacritics were removed, half-spaces and spacing were standardized, and duplicate passages were deduplicated to avoid labeling near-identical texts as negatives. Full training details, data recipes, and evaluation numbers are published in the model card on Hugging Face.
+
+## Intended Uses
+
+- **Dense semantic search** over Persian documents, news, and knowledge bases.
+- **Retrieval-augmented generation (RAG):** embedding chunks and user questions for grounded Persian question answering.
+- **Event and topic clustering:** grouping near-duplicate or related Persian social messages.
+- **Deduplication and recommendation:** finding semantically similar items beyond exact keyword overlap.
+
+Basic usage with Hugging Face Transformers:
+
+```python
+import torch
+import torch.nn.functional as F
+from transformers import AutoModel, AutoTokenizer
+
+model_id = "TODO_USER_LINK"  # replace with the released Hugging Face model id
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+model = AutoModel.from_pretrained(model_id)
+
+texts = ["پردازش زبان طبیعی فارسی", "مدل‌های زبانی برای تحلیل متن فارسی"]
+batch = tokenizer(texts, padding=True, truncation=True, max_length=512, return_tensors="pt")
+with torch.no_grad():
+    output = model(**batch)
+embeddings = F.normalize(output.last_hidden_state[:, 0], p=2, dim=-1)
+similarity = embeddings[0] @ embeddings[1]
+print(f"cosine similarity: {similarity.item():.4f}")
+```
+
+The `TODO_USER_LINK` identifier above must be replaced with the actual Hugging Face model ID before running the snippet.
+
+## Expected Similarity Behavior
+
+The table below illustrates the kind of query-passage pairs the model is trained to separate. The cosine values are **illustrative placeholders** for the dataset card layout, not measured scores from a released evaluation run. Replace them with measured values from the model card when the final checkpoint is published.
+
+| Query | Passage | Expected match | Illustrative cosine |
+| --- | --- | --- | --- |
+| پردازش زبان طبیعی فارسی | مدل‌های زبانی برای تحلیل متن فارسی | High | 0.87 |
+| تشخیص رویداد اجتماعی | شناسایی رویدادهای نوظهور در شبکه‌های اجتماعی | High | 0.84 |
+| بازیابی معنایی اسناد | جست‌وجوی برداری بر پایه شباهت معنایی | High | 0.82 |
+| تشخیص رویداد اجتماعی | دستور پخت غذای سنتی | Low | 0.21 |
+| بازیابی معنایی اسناد | پیش‌بینی قیمت ارز | Low | 0.18 |
+
+## Evaluation Plan
+
+Before the model is used in a production retrieval system, evaluate it on a held-out Persian retrieval benchmark and a Persian semantic similarity benchmark. Useful metrics include Recall@k, MRR@10, and nDCG@10 for retrieval, plus Spearman correlation between predicted and human similarity judgments. Report scores alongside the normalization pipeline and maximum sequence length, because both affect real-world performance.
+
+## Limitations
+
+- **Domain shift:** the model is tuned for Persian news, social text, and general web content; highly specialized legal, medical, or historical texts may need additional in-domain pairs.
+- **Long documents:** truncation at 512 tokens can drop relevant context near the end of long articles. Chunk documents before embedding and aggregate at retrieval time.
+- **Lexical exactness:** dense embeddings can miss rare names, product codes, or exact phrases. Hybrid retrieval that combines dense scores with BM25 or sparse lexical matching is often more robust.
+- **Normalization matters:** queries and documents must pass through the same Persian text normalization steps used during training.
+
+## Citation
+
+If you use the model in research or production, please cite it using the BibTeX entry in the model metadata above.
