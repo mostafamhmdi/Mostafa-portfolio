@@ -53,6 +53,7 @@ export default function Navbar({ lang, dir, alternateLang, switchHref, brandName
   const [isMac, setIsMac] = useState(false);
   const [mounted, setMounted] = useState(false);
 
+  const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -79,6 +80,8 @@ export default function Navbar({ lang, dir, alternateLang, switchHref, brandName
   useEffect(() => {
     let raf = 0;
     const update = () => {
+      // Ignore detached instances left behind by Astro view transitions.
+      if (headerRef.current && !headerRef.current.isConnected) return;
       setScrolled(window.scrollY > 12);
       let current: SectionId | null = null;
       const offset = 132;
@@ -109,6 +112,7 @@ export default function Navbar({ lang, dir, alternateLang, switchHref, brandName
   // Close the drawer if the command palette opens.
   useEffect(() => {
     const onPaletteState = (event: Event) => {
+      if (!headerRef.current?.isConnected) return;
       const detail = (event as CustomEvent<PaletteStateDetail>).detail;
       if (detail?.open) setMenuOpen(false);
     };
@@ -120,6 +124,7 @@ export default function Navbar({ lang, dir, alternateLang, switchHref, brandName
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (!headerRef.current?.isConnected) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         setMenuOpen(false);
@@ -156,7 +161,7 @@ export default function Navbar({ lang, dir, alternateLang, switchHref, brandName
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50">
+      <header ref={headerRef} data-site-navbar className="fixed inset-x-0 top-0 z-50">
         <div className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-6 sm:pt-4">
           <div
             className={`flex h-14 items-center justify-between gap-2 rounded-2xl border px-2.5 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 sm:px-3.5 lg:grid lg:grid-cols-[1fr_auto_1fr] ${

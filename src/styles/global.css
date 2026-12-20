@@ -142,6 +142,30 @@ html.light {
   letter-spacing: normal;
 }
 
+/* Hero portrait stage — 4-bar audio-signal equalizer (pauses with playback state). */
+.hero-eq-bar {
+  transform-origin: center bottom;
+  animation-name: hero-eq;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+[data-flow-frame][data-playing='false'] .hero-eq-bar {
+  animation-play-state: paused;
+}
+
+@keyframes hero-eq {
+  0% {
+    transform: scaleY(0.35);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
 /* Slim, theme-aware scrollbars for overlay panels (command palette, mobile drawer). */
 .palette-scroll {
   scrollbar-width: thin;
@@ -161,4 +185,135 @@ html.light {
   border: 2px solid transparent;
   background-color: color-mix(in srgb, var(--text-secondary) 32%, transparent);
   background-clip: padding-box;
+}
+
+/* --------------------------------------------------------------------------
+   Astro View Transitions — 360ms LTR <-> RTL settle choreography
+   The full-bleed hero canvas is persisted and never enters these snapshots.
+   -------------------------------------------------------------------------- */
+[data-site-navbar] {
+  view-transition-name: site-navbar;
+}
+
+::view-transition-old(root) {
+  animation: 360ms cubic-bezier(0.22, 1, 0.36, 1) both hero-vt-root-out !important;
+}
+
+::view-transition-new(root) {
+  animation: 360ms cubic-bezier(0.22, 1, 0.36, 1) both hero-vt-root-in !important;
+}
+
+::view-transition-group(hero-copy) {
+  animation-duration: 360ms !important;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+::view-transition-old(hero-copy) {
+  animation: 360ms cubic-bezier(0.22, 1, 0.36, 1) both hero-vt-copy-out !important;
+}
+
+::view-transition-new(hero-copy) {
+  animation: 360ms cubic-bezier(0.22, 1, 0.36, 1) both hero-vt-copy-in !important;
+}
+
+::view-transition-group(hero-kpi) {
+  animation-duration: 360ms !important;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+::view-transition-old(hero-kpi) {
+  animation: 360ms cubic-bezier(0.22, 1, 0.36, 1) both hero-vt-kpi-out !important;
+}
+
+::view-transition-new(hero-kpi) {
+  animation: 360ms cubic-bezier(0.22, 1, 0.36, 1) both hero-vt-kpi-in !important;
+}
+
+::view-transition-group(site-navbar) {
+  animation-duration: 240ms !important;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+::view-transition-old(site-navbar) {
+  animation: 240ms cubic-bezier(0.22, 1, 0.36, 1) both hero-vt-nav-out !important;
+}
+
+::view-transition-new(site-navbar) {
+  animation: 240ms cubic-bezier(0.22, 1, 0.36, 1) both hero-vt-nav-in !important;
+}
+
+@keyframes hero-vt-root-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-vt-root-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-vt-copy-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes hero-vt-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes hero-vt-kpi-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes hero-vt-kpi-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes hero-vt-nav-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-vt-nav-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

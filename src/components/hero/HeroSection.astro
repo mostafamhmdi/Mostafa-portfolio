@@ -2,9 +2,9 @@
 import profile, { contacts } from '../../data/profile';
 import { ui } from '../../i18n/ui';
 import { getDirection, type Lang } from '../../i18n/config';
+import HeroSpotlightBackdrop from './HeroSpotlightBackdrop';
 import InteractiveFlowStage from './InteractiveFlowStage';
 import KpiStrip from '../home/KpiStrip.astro';
-import { GITHUB_PATH, LINKEDIN_PATH } from '../icons/brandPaths';
 
 interface Props {
   lang: Lang;
@@ -13,141 +13,190 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang];
 const dir = getDirection(lang);
-const iconLinkClass =
-  'inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-bg-surface/45 text-text-secondary backdrop-blur-md transition-[color,border-color,background-color,transform] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:bg-bg-surface/75 hover:text-text-primary';
+const textSideGradient = dir === 'rtl' ? 'bg-gradient-to-l' : 'bg-gradient-to-r';
 ---
 
-<section id="top" class="relative isolate flex min-h-[92vh] flex-col overflow-hidden pt-28 sm:pt-32">
-  <InteractiveFlowStage client:load dir={dir} labels={t.hero.stage} />
+<section
+  id="top"
+  data-hero-section
+  class="relative isolate flex min-h-[92vh] flex-col overflow-hidden pt-28 sm:pt-32"
+>
+  <!-- Full-bleed cinematic canvas stage (persisted across language swaps) -->
+  <InteractiveFlowStage client:load transition:persist="hero-flow-stage" />
+
+  <!-- Cursor-driven illuminated grid + ambient spotlight glow, layered over the canvas -->
+  <HeroSpotlightBackdrop client:load dir={dir} />
+
+  <!-- Theme-aware readability scrims: localized to the text side, portrait stays vivid -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-[2]">
+    <!-- Dark mode: directional scrim from the text side + bottom fade into --bg-primary -->
+    <div
+      class:list={[
+        'absolute inset-0 hidden dark:block',
+        textSideGradient,
+        'from-[#07090F]/90 via-[#07090F]/45 via-40% to-transparent',
+      ]}
+      data-scrim="dark"
+    >
+    </div>
+    <div class="absolute inset-x-0 bottom-0 hidden h-56 bg-gradient-to-t from-bg-primary via-bg-primary/55 to-transparent dark:block">
+    </div>
+
+    <!-- Light mode: localized directional scrim behind the text side only -->
+    <div
+      class:list={[
+        'absolute inset-0 block dark:hidden',
+        textSideGradient,
+        'from-[#F8FAFC]/94 via-[#F8FAFC]/58 via-28% to-[#F8FAFC]/8 to-60%',
+      ]}
+      data-scrim="light"
+    >
+    </div>
+    <div class="absolute inset-x-0 bottom-0 block h-48 bg-gradient-to-t from-bg-primary via-bg-primary/55 to-transparent dark:hidden">
+    </div>
+  </div>
 
   <div class="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 sm:px-8 lg:px-10">
-    <div class="grid flex-1 items-center gap-10 py-10 sm:py-12 lg:grid-cols-12 lg:gap-8 lg:py-14">
-      <div class="pointer-events-auto lg:col-span-7">
-        <div class="inline-flex max-w-full items-start gap-2.5 rounded-2xl border border-border-subtle bg-bg-surface/55 px-3.5 py-2 text-[12.5px] font-medium leading-snug text-text-primary backdrop-blur-md sm:items-center sm:rounded-full sm:text-[13px]">
-          <span class="relative mt-1 flex h-2 w-2 shrink-0 sm:mt-0" aria-hidden="true">
-            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-primary opacity-50"></span>
-            <span class="relative inline-flex h-2 w-2 rounded-full bg-accent-primary shadow-[0_0_10px_var(--accent-primary)]"></span>
-          </span>
-          <span>{t.hero.eyebrow}</span>
-        </div>
+    <div class="relative flex flex-1 items-center py-10 sm:py-12 lg:py-14">
+      <div transition:name="hero-copy" class="w-full">
+        <div class="pointer-events-auto max-w-2xl lg:max-w-[42rem]">
+          <div class="inline-flex max-w-full items-start gap-2.5 rounded-2xl border border-border-subtle bg-bg-surface/60 px-3.5 py-2 text-[12.5px] font-medium leading-snug text-text-primary backdrop-blur-md sm:items-center sm:rounded-full sm:text-[13px]">
+            <span class="relative mt-1 flex h-2 w-2 shrink-0 sm:mt-0" aria-hidden="true">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-primary opacity-50"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-accent-primary shadow-[0_0_10px_var(--accent-primary)]"></span>
+            </span>
+            <span>{t.hero.eyebrow}</span>
+          </div>
 
-        <h1 class="hero-headline mt-6 text-text-primary">{profile.name[lang]}</h1>
+          <h1 class="hero-headline mt-6 text-5xl font-bold text-text-primary sm:text-6xl xl:text-7xl">
+            {profile.name[lang]}
+          </h1>
 
-        <p class="mt-4 max-w-2xl text-pretty text-lg font-medium text-text-primary/85 sm:text-xl lg:text-[22px]">
-          {t.hero.role}
-        </p>
+          <p class="mt-5 max-w-2xl text-pretty text-[17px] font-medium leading-snug text-text-primary/85 sm:text-lg lg:text-xl">
+            {t.hero.role}
+          </p>
 
-        <p class="mt-4 max-w-[60ch] text-pretty text-[15px] leading-relaxed text-text-secondary sm:text-base lg:text-[17px]">
-          {t.hero.pitch}
-        </p>
+          <p class="mt-4 max-w-[54ch] text-pretty text-[15px] leading-relaxed text-text-secondary lg:text-base">
+            {t.hero.pitch}
+          </p>
 
-        <div class="mt-8 flex flex-wrap items-center gap-3">
-          <a
-            href="#projects"
-            class="group inline-flex h-11 items-center gap-2 rounded-xl bg-accent-primary px-5 text-sm font-semibold text-white shadow-lg shadow-accent-primary/25 transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-accent-primary/35 active:translate-y-0 dark:text-[#041018]"
-          >
-            {t.hero.ctaProjects}
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5">
-              <path
-                d="M10 4v12m0 0-4.5-4.5M10 16l4.5-4.5"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"></path>
-            </svg>
-          </a>
-          <a
-            href="#datasets"
-            class="inline-flex h-11 items-center gap-2 rounded-xl border border-border-strong bg-bg-surface/50 px-5 text-sm font-semibold text-text-primary backdrop-blur-md transition-colors duration-200 hover:border-accent-primary/50 hover:bg-bg-surface/80"
-          >
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 text-accent-primary">
-              <ellipse cx="10" cy="5.25" rx="5.5" ry="2.25" stroke="currentColor" stroke-width="1.5"></ellipse>
-              <path
-                d="M4.5 5.25v4.75c0 1.24 2.46 2.25 5.5 2.25s5.5-1.01 5.5-2.25V5.25M4.5 10v4.75c0 1.24 2.46 2.25 5.5 2.25s5.5-1.01 5.5-2.25V10"
-                stroke="currentColor"
-                stroke-width="1.5"></path>
-            </svg>
-            {t.hero.ctaDatasets}
-          </a>
-        </div>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="#projects"
+              class="group inline-flex h-12 items-center gap-2 rounded-xl bg-accent-primary px-6 text-sm font-semibold text-white shadow-[0_14px_36px_-12px_color-mix(in_srgb,var(--accent-primary)_75%,transparent)] transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[0_18px_44px_-12px_color-mix(in_srgb,var(--accent-primary)_88%,transparent)] active:translate-y-0 dark:text-[#041018]"
+            >
+              {t.hero.ctaWork}
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                aria-hidden="true"
+                class="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5"
+              >
+                <path
+                  d="M10 4v12m0 0-4.5-4.5M10 16l4.5-4.5"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"></path>
+              </svg>
+            </a>
 
-        <div class="mt-8 flex items-center gap-2.5">
-          <span class="sr-only">{t.hero.linksLabel}</span>
-          <a
-            href={contacts.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t.hero.links.github}
-            title={t.hero.links.github}
-            class={iconLinkClass}
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-[17px] w-[17px]">
-              <path d={GITHUB_PATH}></path>
-            </svg>
-          </a>
-          <a
-            href={contacts.huggingface}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t.hero.links.huggingface}
-            title={t.hero.links.huggingface}
-            class={iconLinkClass}
-          >
-            <span dir="ltr" class="font-mono text-[11px] font-bold leading-none" aria-hidden="true">HF</span>
-          </a>
-          <a
-            href={contacts.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t.hero.links.linkedin}
-            title={t.hero.links.linkedin}
-            class={iconLinkClass}
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-[17px] w-[17px]">
-              <path d={LINKEDIN_PATH}></path>
-            </svg>
-          </a>
-          <span class="mx-1 h-7 w-px bg-border-strong" aria-hidden="true"></span>
-          <a
-            href={contacts.cvUrl}
-            download
-            aria-label={t.hero.links.cv}
-            title={t.hero.links.cv}
-            class={iconLinkClass}
-          >
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4">
-              <path
-                d="M10 3.5v9m0 0-3.2-3.1M10 12.5l3.2-3.1M4.5 15.5h11"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"></path>
-            </svg>
-          </a>
+            <a
+              href={contacts.cvUrl}
+              download
+              class="group inline-flex h-12 items-center gap-2 rounded-xl border border-border-strong bg-bg-surface/55 px-5 text-sm font-semibold text-text-primary backdrop-blur-md transition-[color,border-color,background-color,transform] duration-200 hover:-translate-y-0.5 hover:border-accent-primary/55 hover:bg-bg-surface/85"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 text-accent-primary">
+                <path
+                  d="M10 3.5v9m0 0-3.2-3.1M10 12.5l3.2-3.1M4.5 15.5h11"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"></path>
+              </svg>
+              {t.hero.ctaCv}
+            </a>
+          </div>
         </div>
       </div>
 
-      <div class="hidden lg:col-span-5 lg:block" aria-hidden="true"></div>
+      <!-- Frosted Play/Pause control (outside the persisted canvas island so its labels localize) -->
+      <button
+        type="button"
+        data-hero-play-toggle
+        data-playing="true"
+        data-label-play={t.hero.stage.play}
+        data-label-pause={t.hero.stage.pause}
+        aria-label={t.hero.stage.pause}
+        title={t.hero.stage.pause}
+        class="hero-play-toggle pointer-events-auto absolute bottom-2 end-0 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-subtle bg-bg-surface/55 text-text-primary shadow-[0_12px_32px_-16px_rgba(2,6,23,0.55)] backdrop-blur-md transition-[background-color,border-color,transform] duration-200 hover:border-border-strong hover:bg-bg-surface/80 active:scale-95 sm:bottom-4 sm:h-11 sm:w-11"
+      >
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="icon-pause h-4 w-4">
+          <rect x="5" y="4" width="3.4" height="12" rx="1"></rect>
+          <rect x="11.6" y="4" width="3.4" height="12" rx="1"></rect>
+        </svg>
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="icon-play h-4 w-4">
+          <path d="M6.5 4.2v11.6a.8.8 0 0 0 1.22.68l9.3-5.8a.8.8 0 0 0 0-1.36l-9.3-5.8A.8.8 0 0 0 6.5 4.2Z"></path>
+        </svg>
+      </button>
     </div>
 
-    <div class="pointer-events-auto pb-6 sm:pb-8">
+    <div transition:name="hero-kpi" class="pointer-events-auto pb-6 sm:pb-8">
       <KpiStrip lang={lang} />
     </div>
   </div>
 </section>
 
+<script>
+  import { FLOW_STATE_EVENT, FLOW_TOGGLE_EVENT, type HeroFlowState } from './flowState';
+
+  function syncHeroToggle() {
+    const btn = document.querySelector<HTMLButtonElement>('[data-hero-play-toggle]');
+    if (!btn) return;
+    const playing = window.__heroFlow?.playing ?? true;
+    btn.dataset.playing = playing ? 'true' : 'false';
+    const label = playing ? btn.dataset.labelPause : btn.dataset.labelPlay;
+    if (label) {
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+    }
+  }
+
+  if (!window.__heroUiBound) {
+    window.__heroUiBound = true;
+    window.addEventListener(FLOW_STATE_EVENT, (event) => {
+      const detail = (event as CustomEvent<HeroFlowState>).detail;
+      if (detail) window.__heroFlow = detail;
+      syncHeroToggle();
+    });
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target.closest('[data-hero-play-toggle]') : null;
+      if (!target) return;
+      window.dispatchEvent(new CustomEvent(FLOW_TOGGLE_EVENT));
+    });
+    document.addEventListener('astro:page-load', syncHeroToggle);
+  }
+
+  syncHeroToggle();
+</script>
+
 <style>
   .hero-headline {
-    font-size: clamp(2.75rem, 6.4vw, 5.4rem);
-    line-height: 0.96;
-    letter-spacing: -0.045em;
-    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
   :global(html[dir='rtl']) .hero-headline {
-    font-size: clamp(2.6rem, 6.2vw, 5.25rem);
-    line-height: 1.16;
+    line-height: 1.18;
     letter-spacing: 0;
+  }
+
+  .hero-play-toggle[data-playing='true'] .icon-play {
+    display: none;
+  }
+
+  .hero-play-toggle[data-playing='false'] .icon-pause {
+    display: none;
   }
 </style>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import {
   getAlternateLang,
   getDirection,
@@ -72,6 +73,31 @@ const alternateLocale = languageConfig[alternateLang].ogLocale;
           root.classList.remove('light');
           root.classList.add('dark');
         }
+      })();
+    </script>
+
+    <!-- Astro 5 client-side view transitions (static-output safe) -->
+    <ClientRouter />
+
+    <!-- Copy the active theme onto the incoming document before the DOM swaps (zero flash). -->
+    <script is:inline>
+      (() => {
+        if (window.__astroThemeSyncBound) return;
+        window.__astroThemeSyncBound = true;
+        document.addEventListener('astro:before-swap', (event) => {
+          const current = document.documentElement;
+          const next = event.newDocument.documentElement;
+          const theme = current.classList.contains('light') ? 'light' : 'dark';
+          next.classList.remove('dark', 'light');
+          next.classList.add(theme);
+          next.style.colorScheme = theme;
+          try {
+            localStorage.setItem('theme', theme);
+            localStorage.setItem('lang', next.lang === 'fa' ? 'fa' : 'en');
+          } catch {
+            // Storage may be unavailable; the copied class still prevents a flash.
+          }
+        });
       })();
     </script>
 

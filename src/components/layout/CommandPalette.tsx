@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { navigate } from 'astro:transitions/client';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Check,
@@ -159,6 +160,7 @@ export default function CommandPalette({
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState<'copied' | 'failed' | null>(null);
 
+  const anchorRef = useRef<HTMLSpanElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
@@ -171,12 +173,17 @@ export default function CommandPalette({
   useEffect(() => {
     setMounted(true);
     const onKeyDown = (event: KeyboardEvent) => {
+      // Ignore detached instances left behind by Astro view transitions.
+      if (!anchorRef.current?.isConnected) return;
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setOpen((previous) => !previous);
       }
     };
-    const onOpenRequest = () => setOpen(true);
+    const onOpenRequest = () => {
+      if (!anchorRef.current?.isConnected) return;
+      setOpen(true);
+    };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener(PALETTE_OPEN_EVENT, onOpenRequest);
     return () => {
@@ -312,7 +319,7 @@ export default function CommandPalette({
           // Storage unavailable; navigation still switches the language.
         }
         setOpen(false);
-        window.location.assign(switchHref);
+        void navigate(switchHref);
         return;
       }
       if (item.action === 'external' && item.href) {
@@ -335,7 +342,7 @@ export default function CommandPalette({
           }
         }, 40);
       } else {
-        window.location.assign(item.href);
+        void navigate(item.href);
       }
     },
     [copyEmail, lang, switchHref],
@@ -344,6 +351,7 @@ export default function CommandPalette({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (!anchorRef.current?.isConnected) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         setOpen(false);
@@ -392,7 +400,7 @@ export default function CommandPalette({
 
   return (
     <>
-      <span className="sr-only" role="status" aria-live="polite">
+      <span ref={anchorRef} className="sr-only" role="status" aria-live="polite">
         {toast === 'copied' ? labels.copiedToast : toast === 'failed' ? labels.copyFailed : ''}
       </span>
 

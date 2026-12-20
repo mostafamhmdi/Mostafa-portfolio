@@ -1,25 +1,28 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Pause, Play } from 'lucide-react';
-import type { Direction } from '../../i18n/config';
-import type { LangUi } from '../../i18n/ui';
-
-interface InteractiveFlowStageProps {
-  dir: Direction;
-  labels: LangUi['hero']['stage'];
-}
+import { useEffect, useRef } from 'react';
+import {
+  FLOW_STATE_EVENT,
+  FLOW_TOGGLE_EVENT,
+  type HeroFlowState,
+} from './flowState';
 
 type RGB = [number, number, number];
 
 interface StagePalette {
-  bgPrimary: RGB;
-  bgSurface: RGB;
   accent: RGB;
   metric: RGB;
-  text: RGB;
-  isDark: boolean;
+  studio: RGB;
+  studioMid: RGB;
+  studioDeep: RGB;
 }
 
 const VIDEO_SRC = '/media/hero-flow.mp4';
+const STUDIO_BG = '#090D16';
+const FOCAL_Y = 0.35;
+const CANVAS_OVERSCAN = 1.08;
+const INNER_PARALLAX_PX = 20;
+const MAX_TILT_X_DEG = 2.5;
+const MAX_TILT_Y_DEG = 3;
+const STAGE_SCALE = 1.04;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -59,37 +62,42 @@ function readPalette(): StagePalette {
   const styles = getComputedStyle(document.documentElement);
   const token = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
   return {
-    bgPrimary: parseColor(token('--bg-primary', '#07090F'), [7, 9, 15]),
-    bgSurface: parseColor(token('--bg-surface', '#0E131F'), [14, 19, 31]),
     accent: parseColor(token('--accent-primary', '#22D3EE'), [34, 211, 238]),
     metric: parseColor(token('--accent-metric', '#F59E0B'), [245, 158, 11]),
-    text: parseColor(token('--text-primary', '#F1F5F9'), [241, 245, 249]),
-    isDark: !document.documentElement.classList.contains('light'),
+    studio: [9, 13, 22],
+    studioMid: [13, 19, 33],
+    studioDeep: [5, 8, 15],
   };
 }
 
-export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowStageProps) {
+/**
+ * Full-bleed cinematic hero canvas stage. Language-agnostic on purpose so the
+ * island can be persisted across `/en/` <-> `/fa/` view transitions without
+ * restarting the video or re-rendering localized copy.
+ */
+export default function InteractiveFlowStage() {
+  const frameRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const xRef = useRef<HTMLSpanElement>(null);
-  const yRef = useRef<HTMLSpanElement>(null);
-  const apiRef = useRef<{ toggle: () => void } | null>(null);
-
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [renderMode, setRenderMode] = useState<'video' | 'fallback'>('video');
 
   useEffect(() => {
+    const frame = frameRef.current;
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     const video = videoRef.current;
-    if (!stage || !canvas || !video) return;
+    if (!frame || !stage || !canvas || !video) return;
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
     const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = reduceQuery.matches;
-    let userPaused = reducedMotion;
+
+    // Restore continuity snapshot if the island was remounted after a swap.
+    const saved = window.__heroFlowVideo;
+    let pendingSeek = saved && saved.currentTime > 0 ? saved.currentTime : 0;
+    let seekApplied = false;
+    let userPaused = reducedMotion || (saved?.userPaused ?? false);
     let inView = true;
     let docVisible = !document.hidden;
     let running = false;
@@ -102,30 +110,58 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
     let failTimer = 0;
     let dpr = 1;
 
+    // Pointer state: normalized [-1, 1] relative to the entire hero section.
     let pointerActive = false;
-    const pointer = { x: 0.62, y: 0.44 };
-    const focusX = dir === 'rtl' ? 0.36 : 0.64;
-    const openSideX = dir === 'rtl' ? 0.32 : 0.68;
-    const spotlight = { x: focusX, y: 0.46 };
-    const spotTarget = { x: focusX, y: 0.46 };
-    const parallax = { x: 0, y: 0 };
-    const parallaxTarget = { x: 0, y: 0 };
+    let nxCur = 0;
+    let nyCur = 0;
+    let nxTarget = 0;
+    let nyTarget = 0;
+    const spotlight = { x: 0.5, y: 0.42 };
+
+    let lastCanvasX = Number.NaN;
+    let lastCanvasY = Number.NaN;
+    let lastPlayingAttr = '';
+    let lastModeAttr = '';
+
+    function applyRestPose() {
+      stage!.style.transform = '';
+      pointerActive = false;
+      nxCur = 0;
+      nyCur = 0;
+      nxTarget = 0;
+      nyTarget = 0;
+    }
+
+    function publishState() {
+      const snapshot: HeroFlowState = { playing: running, renderMode: mode };
+      window.__heroFlow = snapshot;
+      window.dispatchEvent(new CustomEvent<HeroFlowState>(FLOW_STATE_EVENT, { detail: snapshot }));
+      const playingAttr = running ? 'true' : 'false';
+      if (playingAttr !== lastPlayingAttr) {
+        lastPlayingAttr = playingAttr;
+        frame!.dataset.playing = playingAttr;
+      }
+      if (mode !== lastModeAttr) {
+        lastModeAttr = mode;
+        frame!.dataset.renderMode = mode;
+      }
+    }
 
     // ------------------------------------------------------------------
-    // Generative fallback: layered flowing signal ribbons + spectrum bars
+    // Generative fallback: flowing signal ribbons + spectrum bars in the
+    // dark studio frame (still looks intentional if the video cannot load).
     // ------------------------------------------------------------------
     function drawWaveField(w: number, h: number, d: number, t: number, palette: StagePalette) {
       const backdrop = ctx!.createLinearGradient(0, 0, w, h);
-      backdrop.addColorStop(0, rgba(palette.bgPrimary));
-      backdrop.addColorStop(0.55, rgba(palette.bgSurface));
-      backdrop.addColorStop(1, rgba(palette.bgPrimary));
+      backdrop.addColorStop(0, rgba(palette.studio));
+      backdrop.addColorStop(0.55, rgba(palette.studioMid));
+      backdrop.addColorStop(1, rgba(palette.studioDeep));
       ctx!.fillStyle = backdrop;
       ctx!.fillRect(0, 0, w, h);
 
-      const sheenX = w * openSideX;
-      const sheen = ctx!.createRadialGradient(sheenX, h * 0.42, 0, sheenX, h * 0.42, Math.max(w, h) * 0.55);
-      sheen.addColorStop(0, rgba(palette.accent, palette.isDark ? 0.16 : 0.11));
-      sheen.addColorStop(0.55, rgba(palette.accent, 0.04));
+      const sheen = ctx!.createRadialGradient(w * 0.5, h * 0.3, 0, w * 0.5, h * 0.3, Math.max(w, h) * 0.62);
+      sheen.addColorStop(0, rgba(palette.accent, 0.18));
+      sheen.addColorStop(0.5, rgba(palette.accent, 0.05));
       sheen.addColorStop(1, rgba(palette.accent, 0));
       ctx!.fillStyle = sheen;
       ctx!.fillRect(0, 0, w, h);
@@ -136,19 +172,19 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
       ctx!.lineJoin = 'round';
 
       for (let i = 0; i < ribbons; i++) {
-        const baseY = h * (0.27 + i * 0.088);
-        const amp = h * (0.038 + (i % 3) * 0.013);
-        const wavelength = w * (0.42 + i * 0.055);
+        const baseY = h * (0.33 + i * 0.078);
+        const amp = h * (0.03 + (i % 3) * 0.011);
+        const wavelength = w * (0.52 + i * 0.07);
         const phase = t * (0.42 + i * 0.07) + i * 1.27;
-        const drift = Math.sin(t * 0.24 + i * 0.9) * h * 0.012;
+        const drift = Math.sin(t * 0.24 + i * 0.9) * h * 0.01;
         const color = i === 3 ? palette.metric : palette.accent;
-        const alpha = i === 3 ? (palette.isDark ? 0.5 : 0.4) : palette.isDark ? 0.72 - i * 0.07 : 0.6 - i * 0.06;
+        const alpha = i === 3 ? 0.46 : 0.68 - i * 0.07;
 
         const stroke = ctx!.createLinearGradient(0, 0, w, 0);
         stroke.addColorStop(0, rgba(color, 0));
-        stroke.addColorStop(0.32, rgba(color, alpha * 0.55));
+        stroke.addColorStop(0.3, rgba(color, alpha * 0.55));
         stroke.addColorStop(0.62, rgba(color, alpha));
-        stroke.addColorStop(1, rgba(color, alpha * 0.25));
+        stroke.addColorStop(1, rgba(color, alpha * 0.22));
 
         const path = new Path2D();
         for (let x = -sampleStep; x <= w + sampleStep; x += sampleStep) {
@@ -161,8 +197,7 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
           else path.lineTo(x, y);
         }
 
-        // Wide low-alpha pass reads as a soft glow without expensive shadowBlur.
-        ctx!.strokeStyle = rgba(color, palette.isDark ? 0.07 : 0.05);
+        ctx!.strokeStyle = rgba(color, 0.07);
         ctx!.lineWidth = 9 * d;
         ctx!.stroke(path);
         ctx!.strokeStyle = stroke;
@@ -170,18 +205,18 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
         ctx!.stroke(path);
       }
 
-      const barCount = 26;
-      const barsStart = w * (dir === 'rtl' ? 0.06 : 0.56);
-      const barsEnd = w * (dir === 'rtl' ? 0.44 : 0.94);
-      const barsBase = h * 0.72;
-      const maxBar = h * 0.13;
+      const barCount = 24;
+      const barsStart = w * 0.18;
+      const barsEnd = w * 0.82;
+      const barsBase = h * 0.79;
+      const maxBar = h * 0.115;
       for (let i = 0; i < barCount; i++) {
         const ratio = i / (barCount - 1);
         const x = barsStart + ratio * (barsEnd - barsStart);
         const wave = Math.abs(Math.sin(t * 1.35 + i * 0.52) * Math.cos(t * 0.6 + i * 0.21));
         const barHeight =
           Math.max(2 * d, maxBar * (0.18 + 0.82 * wave) * (0.55 + 0.45 * Math.sin(ratio * Math.PI)));
-        ctx!.strokeStyle = rgba(palette.accent, palette.isDark ? 0.28 : 0.22);
+        ctx!.strokeStyle = rgba(palette.accent, 0.28);
         ctx!.lineWidth = 2 * d;
         ctx!.beginPath();
         ctx!.moveTo(x, barsBase);
@@ -199,28 +234,23 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
       if (w === 0 || h === 0) return;
 
       if (!staticFrame && dt > 0) {
-        const parallaxEase = 1 - Math.exp(-dt * 6.5);
-        parallax.x += (parallaxTarget.x - parallax.x) * parallaxEase;
-        parallax.y += (parallaxTarget.y - parallax.y) * parallaxEase;
-
         if (pointerActive) {
-          spotTarget.x = pointer.x;
-          spotTarget.y = pointer.y;
+          const tx = 0.5 + nxCur * 0.4;
+          const ty = 0.42 + nyCur * 0.32;
+          spotlight.x += (tx - spotlight.x) * (1 - Math.exp(-dt * 4.6));
+          spotlight.y += (ty - spotlight.y) * (1 - Math.exp(-dt * 4.6));
         } else {
-          spotTarget.x = focusX + Math.sin(elapsed * 0.21) * 0.11;
-          spotTarget.y = 0.46 + Math.cos(elapsed * 0.17) * 0.09;
-          parallaxTarget.x = Math.sin(elapsed * 0.3) * 4.5;
-          parallaxTarget.y = Math.cos(elapsed * 0.24) * 3;
+          const tx = 0.5 + Math.sin(elapsed * 0.21) * 0.06;
+          const ty = 0.42 + Math.cos(elapsed * 0.17) * 0.045;
+          spotlight.x += (tx - spotlight.x) * (1 - Math.exp(-dt * 3.2));
+          spotlight.y += (ty - spotlight.y) * (1 - Math.exp(-dt * 3.2));
         }
-        const spotEase = 1 - Math.exp(-dt * 4.2);
-        spotlight.x += (spotTarget.x - spotlight.x) * spotEase;
-        spotlight.y += (spotTarget.y - spotlight.y) * spotEase;
       }
 
       ctx!.setTransform(1, 0, 0, 1, 0, 0);
       ctx!.globalAlpha = 1;
       ctx!.globalCompositeOperation = 'source-over';
-      ctx!.fillStyle = rgba(colors.bgPrimary);
+      ctx!.fillStyle = STUDIO_BG;
       ctx!.fillRect(0, 0, w, h);
 
       const videoReady =
@@ -233,34 +263,63 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
       if (videoReady) {
         const vw = video!.videoWidth;
         const vh = video!.videoHeight;
-        // object-cover crop with a small overscan so parallax never exposes edges.
-        const scale = Math.max(w / vw, h / vh) * 1.06;
+        // object-cover * 1.08 overscan, focalY 0.35, with ±20px inner depth parallax.
+        const scale = Math.max(w / vw, h / vh) * CANVAS_OVERSCAN;
         const drawW = vw * scale;
         const drawH = vh * scale;
-        const drawX = (w - drawW) / 2 + parallax.x * dpr;
-        const drawY = (h - drawH) / 2 + parallax.y * dpr;
+        const baseX = (w - drawW) * 0.5;
+        const baseY = (h - drawH) * FOCAL_Y;
+        const desiredX = baseX - nxCur * INNER_PARALLAX_PX * dpr;
+        const desiredY = baseY - nyCur * INNER_PARALLAX_PX * dpr;
+        // Clamp to the overscan slack so the viewport never exposes the studio base.
+        const drawX = clamp(desiredX, w - drawW, 0);
+        const drawY = clamp(desiredY, h - drawH, 0);
         ctx!.drawImage(video!, drawX, drawY, drawW, drawH);
+
+        const offsetX = Math.round((drawX - baseX) * 10) / 10;
+        const offsetY = Math.round((drawY - baseY) * 10) / 10;
+        if (offsetX !== lastCanvasX) {
+          lastCanvasX = offsetX;
+          frame!.dataset.canvasX = offsetX.toFixed(1);
+        }
+        if (offsetY !== lastCanvasY) {
+          lastCanvasY = offsetY;
+          frame!.dataset.canvasY = offsetY.toFixed(1);
+        }
       } else {
         drawWaveField(w, h, dpr, elapsed, colors);
       }
 
-      // Cursor-following radial spotlight tinted with --accent-primary.
+      // Soft studio vignette — keeps the center portrait crisp while grounding the edges.
+      const vignette = ctx!.createRadialGradient(
+        w * 0.5,
+        h * 0.4,
+        Math.min(w, h) * 0.26,
+        w * 0.5,
+        h * 0.5,
+        Math.max(w, h) * 0.78,
+      );
+      vignette.addColorStop(0, 'rgba(0,0,0,0)');
+      vignette.addColorStop(1, 'rgba(0,0,0,0.34)');
+      ctx!.fillStyle = vignette;
+      ctx!.fillRect(0, 0, w, h);
+
+      // Cursor-following spotlight tinted with --accent-primary (additive on the studio).
       const spotX = spotlight.x * w;
       const spotY = spotlight.y * h;
-      const radius = Math.max(w, h) * (colors.isDark ? 0.62 : 0.55);
-      const strength = colors.isDark ? 0.22 : 0.13;
+      const radius = Math.max(w, h) * 0.58;
       const spotGradient = ctx!.createRadialGradient(spotX, spotY, 0, spotX, spotY, radius);
-      spotGradient.addColorStop(0, rgba(colors.accent, strength));
-      spotGradient.addColorStop(0.42, rgba(colors.accent, strength * 0.36));
+      spotGradient.addColorStop(0, rgba(colors.accent, 0.2));
+      spotGradient.addColorStop(0.4, rgba(colors.accent, 0.07));
       spotGradient.addColorStop(1, rgba(colors.accent, 0));
       ctx!.save();
-      ctx!.globalCompositeOperation = colors.isDark ? 'lighter' : 'source-over';
+      ctx!.globalCompositeOperation = 'lighter';
       ctx!.fillStyle = spotGradient;
       ctx!.fillRect(0, 0, w, h);
       ctx!.restore();
     }
 
-    function frame(timestamp: number) {
+    function frameLoop(timestamp: number) {
       if (!running) return;
       const dt =
         lastTimestamp === 0
@@ -268,8 +327,20 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
           : Math.min(0.05, Math.max(0.001, (timestamp - lastTimestamp) / 1000));
       lastTimestamp = timestamp;
       elapsed += dt;
+
+      const pointerEase = 1 - Math.exp(-dt * 6.5);
+      nxCur += (nxTarget - nxCur) * pointerEase;
+      nyCur += (nyTarget - nyCur) * pointerEase;
+
+      if (!reducedMotion) {
+        // Subtle 3D perspective tilt + 1.04 overscale keeps edges covered.
+        const rotateX = -nyCur * MAX_TILT_X_DEG;
+        const rotateY = nxCur * MAX_TILT_Y_DEG;
+        stage!.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(3)}deg) rotateY(${rotateY.toFixed(3)}deg) scale(${STAGE_SCALE})`;
+      }
+
       draw(dt);
-      rafId = window.requestAnimationFrame(frame);
+      rafId = window.requestAnimationFrame(frameLoop);
     }
 
     function evaluatePlayback() {
@@ -278,7 +349,7 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
         if (!running) {
           running = true;
           lastTimestamp = 0;
-          rafId = window.requestAnimationFrame(frame);
+          rafId = window.requestAnimationFrame(frameLoop);
         }
         if (mode === 'video' && videoUsable) {
           void video!.play().catch(() => {
@@ -292,13 +363,14 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
           rafId = 0;
         }
         if (!video!.paused) video!.pause();
+        applyRestPose();
         draw(0, true);
       }
-      setIsPlaying(shouldRun);
+      publishState();
     }
 
     function resizeCanvas() {
-      const rect = stage!.getBoundingClientRect();
+      const rect = frame!.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cssWidth = Math.max(1, rect.width);
       const cssHeight = Math.max(1, rect.height);
@@ -322,9 +394,9 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
       if (mode === 'fallback') return;
       mode = 'fallback';
       videoUsable = false;
-      setRenderMode('fallback');
       if (!video!.paused) video!.pause();
       if (!running) draw(0, true);
+      publishState();
     }
 
     function handleVideoError() {
@@ -332,12 +404,25 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
       switchToFallback();
     }
 
+    function applyPendingSeek() {
+      if (seekApplied || pendingSeek <= 0) return;
+      if (video!.readyState >= 1) {
+        try {
+          video!.currentTime = pendingSeek;
+          seekApplied = true;
+          pendingSeek = 0;
+        } catch {
+          // Seeking before metadata is ready is harmless; retry on the next readiness event.
+        }
+      }
+    }
+
     function handleVideoReady() {
       if (video!.videoWidth === 0 || video!.videoHeight === 0) return;
       window.clearTimeout(failTimer);
       videoUsable = true;
+      applyPendingSeek();
       if (mode === 'fallback') return;
-      setRenderMode('video');
       if (reducedMotion && !running) {
         try {
           if (video!.currentTime === 0) video!.currentTime = 0.01;
@@ -354,6 +439,7 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
     }
 
     video.addEventListener('error', handleVideoError);
+    video.addEventListener('loadedmetadata', applyPendingSeek);
     video.addEventListener('loadeddata', handleVideoReady);
     video.addEventListener('canplay', handleVideoReady);
     video.addEventListener('seeked', handleSeeked);
@@ -363,48 +449,81 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
     }, 4500);
 
     // ------------------------------------------------------------------
-    // Pointer parallax + live cursor readout
+    // Window pointer tracking (active anywhere over the hero, clamped to its rect)
     // ------------------------------------------------------------------
-    function updatePointer(event: PointerEvent) {
-      const rect = stage!.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = clamp((event.clientX - rect.left) / rect.width, 0, 1);
-      const ny = clamp((event.clientY - rect.top) / rect.height, 0, 1);
-      pointerActive = true;
-      pointer.x = nx;
-      pointer.y = ny;
-      parallaxTarget.x = -clamp((nx - 0.5) * 2, -1, 1) * 12;
-      parallaxTarget.y = -clamp((ny - 0.5) * 2, -1, 1) * 12;
-      if (xRef.current) xRef.current.textContent = nx.toFixed(2);
-      if (yRef.current) yRef.current.textContent = ny.toFixed(2);
+    function resetPointerTargets() {
+      pointerActive = false;
+      nxTarget = 0;
+      nyTarget = 0;
     }
 
-    function resetPointer() {
-      pointerActive = false;
-      parallaxTarget.x = 0;
-      parallaxTarget.y = 0;
-      if (xRef.current) xRef.current.textContent = '0.00';
-      if (yRef.current) yRef.current.textContent = '0.00';
+    function updatePointer(event: PointerEvent) {
+      if (reducedMotion || !inView) return;
+      // Resolve the host section live: after a view-transition swap the persisted
+      // island lives inside the new page's <section>, not the original node.
+      const host = (frame!.closest('section') ?? frame!.parentElement) as HTMLElement | null;
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+      if (!inside) {
+        resetPointerTargets();
+        return;
+      }
+      const fx = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+      const fy = clamp((event.clientY - rect.top) / rect.height, 0, 1);
+      pointerActive = true;
+      nxTarget = fx * 2 - 1;
+      nyTarget = fy * 2 - 1;
     }
 
     function handlePointerUp(event: PointerEvent) {
-      if (event.pointerType === 'touch') resetPointer();
+      if (event.pointerType === 'touch') resetPointerTargets();
     }
 
-    function handleWindowMouseOut(event: MouseEvent) {
-      if (!event.relatedTarget) resetPointer();
+    function handlePointerCancel() {
+      resetPointerTargets();
+    }
+
+    function handleMouseOut(event: MouseEvent) {
+      if (!event.relatedTarget) resetPointerTargets();
+    }
+
+    function handleBlur() {
+      resetPointerTargets();
+    }
+
+    function handleToggleEvent() {
+      userPaused = !userPaused;
+      evaluatePlayback();
+    }
+
+    // Continuity safeguard: store playback position in case the island remounts.
+    function handleBeforeSwap() {
+      window.__heroFlowVideo = {
+        currentTime: Number.isFinite(video!.currentTime) ? video!.currentTime : 0,
+        paused: video!.paused,
+        userPaused,
+      };
     }
 
     window.addEventListener('pointermove', updatePointer, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
-    window.addEventListener('mouseout', handleWindowMouseOut, { passive: true });
-    window.addEventListener('blur', resetPointer);
+    window.addEventListener('pointercancel', handlePointerCancel, { passive: true });
+    window.addEventListener('mouseout', handleMouseOut, { passive: true });
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener(FLOW_TOGGLE_EVENT, handleToggleEvent);
+    window.addEventListener('astro:before-swap', handleBeforeSwap);
 
     // ------------------------------------------------------------------
     // Observers: size, viewport, reduced motion, theme
     // ------------------------------------------------------------------
     const resizeObserver = new ResizeObserver(() => resizeCanvas());
-    resizeObserver.observe(stage);
+    resizeObserver.observe(frame);
     window.addEventListener('resize', resizeCanvas);
 
     const intersectionObserver = new IntersectionObserver(
@@ -412,11 +531,12 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
         const entry = entries[0];
         if (!entry) return;
         inView = entry.isIntersecting && entry.intersectionRatio > 0.02;
+        if (!inView) resetPointerTargets();
         evaluatePlayback();
       },
       { threshold: [0, 0.05, 0.25] },
     );
-    intersectionObserver.observe(stage);
+    intersectionObserver.observe(frame);
 
     function handleVisibility() {
       docVisible = !document.hidden;
@@ -428,6 +548,8 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
       reducedMotion = event.matches;
       if (reducedMotion) {
         userPaused = true;
+        resetPointerTargets();
+        applyRestPose();
         evaluatePlayback();
         draw(0, true);
       }
@@ -440,15 +562,9 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-    apiRef.current = {
-      toggle: () => {
-        userPaused = !userPaused;
-        evaluatePlayback();
-      },
-    };
-
     // Initial paint + playback decision (reduced motion starts paused on a still frame).
     if (video.error) switchToFallback();
+    applyRestPose();
     resizeCanvas();
     evaluatePlayback();
     if (video.readyState >= 2) handleVideoReady();
@@ -464,116 +580,46 @@ export default function InteractiveFlowStage({ dir, labels }: InteractiveFlowSta
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('pointermove', updatePointer);
       window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('mouseout', handleWindowMouseOut);
-      window.removeEventListener('blur', resetPointer);
+      window.removeEventListener('pointercancel', handlePointerCancel);
+      window.removeEventListener('mouseout', handleMouseOut);
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener(FLOW_TOGGLE_EVENT, handleToggleEvent);
+      window.removeEventListener('astro:before-swap', handleBeforeSwap);
       window.removeEventListener('resize', resizeCanvas);
       video.removeEventListener('error', handleVideoError);
+      video.removeEventListener('loadedmetadata', applyPendingSeek);
       video.removeEventListener('loadeddata', handleVideoReady);
       video.removeEventListener('canplay', handleVideoReady);
       video.removeEventListener('seeked', handleSeeked);
       if (!video.paused) video.pause();
-      apiRef.current = null;
     };
-  }, [dir]);
-
-  const gridStyle: CSSProperties = {
-    backgroundImage:
-      'linear-gradient(to right, color-mix(in srgb, var(--text-primary) 7%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--text-primary) 7%, transparent) 1px, transparent 1px)',
-    backgroundSize: '56px 56px',
-    maskImage: `radial-gradient(ellipse 92% 78% at ${dir === 'rtl' ? '32%' : '68%'} 42%, black 22%, transparent 82%)`,
-    WebkitMaskImage: `radial-gradient(ellipse 92% 78% at ${dir === 'rtl' ? '32%' : '68%'} 42%, black 22%, transparent 82%)`,
-  };
+  }, []);
 
   return (
     <div
-      ref={stageRef}
-      data-flow-stage
-      data-render-mode={renderMode}
-      data-playing={isPlaying ? 'true' : 'false'}
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-bg-primary"
+      ref={frameRef}
+      data-flow-frame
+      data-render-mode="video"
+      data-playing="true"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      <canvas
-        ref={canvasRef}
-        role="img"
-        aria-label={labels.canvasLabel}
-        className="absolute inset-0 block h-full w-full"
-      />
+      <div ref={stageRef} data-flow-stage className="absolute inset-0 will-change-transform">
+        <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
 
-      {/* Hidden decoder source drawn onto the canvas each frame. */}
-      <video
-        ref={videoRef}
-        src={VIDEO_SRC}
-        muted
-        loop
-        playsInline
-        autoPlay
-        preload="auto"
-        tabIndex={-1}
-        aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 h-px w-px opacity-0"
-      />
-
-      {/* Theme-aware base tint keeps bright video frames cohesive in dark mode. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-bg-primary/20 dark:bg-bg-primary/30" />
-
-      {/* Hairline signal grid overlay */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={gridStyle} />
-
-      {/* Theme-adaptive directional scrim: opaque on the copy side, open on the visual side. */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 ${
-          dir === 'rtl' ? 'bg-gradient-to-l' : 'bg-gradient-to-r'
-        } from-bg-primary from-0% via-bg-primary/92 via-46% to-transparent to-88% sm:via-48% sm:to-80%`}
-      />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-bg-primary/55 sm:hidden" />
-
-      {/* Bottom fade into the page background behind the KPI strip. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-bg-primary from-0% via-bg-primary/85 via-38% to-transparent sm:h-52"
-      />
-
-      {/* Corner HUD + ambient motion toggle */}
-      <div className="pointer-events-none absolute end-4 top-20 z-20 flex flex-col items-end gap-1.5 sm:end-8 sm:top-24">
-        <div className="flex items-center gap-2 rounded-lg border border-border-subtle bg-bg-primary/55 px-2.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.12em] text-text-primary backdrop-blur-sm sm:text-[11px]">
-          <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-            <span
-              className={`absolute inline-flex h-full w-full rounded-full bg-accent-primary ${
-                isPlaying ? 'animate-ping opacity-60' : 'opacity-0'
-              }`}
-            />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent-primary" />
-          </span>
-          <span dir="ltr">{labels.flowLabel}</span>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <div
-            dir="ltr"
-            className="flex items-center gap-2.5 rounded-lg border border-border-subtle bg-bg-primary/55 px-2.5 py-2 font-mono text-[10px] leading-none text-text-secondary backdrop-blur-sm sm:text-[11px]"
-          >
-            <span>
-              X:<span ref={xRef} className="inline-block w-[3ch] text-text-primary">0.00</span>
-            </span>{' '}
-            <span>
-              Y:<span ref={yRef} className="inline-block w-[3ch] text-text-primary">0.00</span>
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => apiRef.current?.toggle()}
-            aria-label={isPlaying ? labels.pause : labels.play}
-            title={isPlaying ? labels.pause : labels.play}
-            className="pointer-events-auto grid h-8 w-8 place-items-center rounded-lg border border-border-subtle bg-bg-primary/55 text-text-secondary backdrop-blur-sm transition-colors hover:border-border-strong hover:bg-bg-primary/75 hover:text-text-primary"
-          >
-            {isPlaying ? (
-              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <Play className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
-        </div>
+        {/* Hidden decoder source drawn onto the canvas each frame. */}
+        <video
+          ref={videoRef}
+          src={VIDEO_SRC}
+          muted
+          loop
+          playsInline
+          autoPlay
+          preload="auto"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 h-px w-px opacity-0"
+        />
       </div>
     </div>
   );

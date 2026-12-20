@@ -106,22 +106,22 @@ export const profile: ProfileData = {
   kpis: [
     {
       id: 'experience',
-      value: '3+ Years',
+      value: '3+',
       label: {
-        en: 'Production AI & NLP Engineering',
-        fa: 'مهندسی هوش مصنوعی و NLP در محیط تولید',
+        en: 'Years in production AI & NLP',
+        fa: 'سال تجربه در هوش مصنوعی تولیدی',
       },
       detail: {
-        en: 'End-to-end delivery of production machine learning systems.',
-        fa: 'تحویل سرتاسری سیستم‌های یادگیری ماشین در محیط تولید.',
+        en: '3+ years of end-to-end delivery of production machine learning systems.',
+        fa: 'بیش از ۳ سال تحویل سرتاسری سیستم‌های یادگیری ماشین در محیط تولید.',
       },
     },
     {
       id: 'volume',
       value: '400K+',
       label: {
-        en: 'Daily Messages Processed (80% Precision)',
-        fa: 'پیام پردازش‌شده در روز (دقت ۸۰٪)',
+        en: 'Daily messages · 80% accurate',
+        fa: 'پیام روزانه با دقت ۸۰٪',
       },
       detail: {
         en: 'Dual-arm Persian social event detection at IranDoc.',
@@ -132,7 +132,7 @@ export const profile: ProfileData = {
       id: 'ocr',
       value: '570K',
       label: {
-        en: 'Curated Persian OCR Image Dataset',
+        en: 'Curated Persian OCR images',
         fa: 'مجموعه تصاویر OCR فارسی',
       },
       detail: {
@@ -144,8 +144,8 @@ export const profile: ProfileData = {
       id: 'education',
       value: 'M.Sc.',
       label: {
-        en: 'Audio AI & Multimodal Models @ KNTU',
-        fa: 'هوش مصنوعی صوتی و مدل‌های چندوجهی در خواجه نصیر',
+        en: 'Audio AI research at KNTU',
+        fa: 'پژوهش صوت و مدل‌های چندوجهی',
       },
       detail: {
         en: 'M.Sc. in Artificial Intelligence (Audio Engineering) at K. N. Toosi University of Technology.',
