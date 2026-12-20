@@ -113,8 +113,8 @@ export const ui = {
     sections: {
       about: {
         eyebrow: 'About',
-        title: 'Production AI with research-grade rigor.',
-        lead: 'I work where messy real-world data meets measurable outcomes — building Persian NLP and multimodal audio-language systems that run in production.',
+        title: 'From first principles to production AI.',
+        lead: 'I’m Mostafa Mohammadi—an AI Engineer and Data Scientist turning messy language, audio, and real-world data into dependable software.',
       },
       stack: {
         eyebrow: 'Engineering Stack',
@@ -155,7 +155,7 @@ export const ui = {
     },
     about: {
       thesis:
-        'I design AI systems that earn their place in production — measured in precision, throughput, and models people actually use.',
+        'A model in a notebook is only a hypothesis. Real AI engineering is building systems that hold up in the real world.',
       downloadCv: 'Download CV (PDF)',
       telemetryTitle: 'Current Telemetry',
       telemetryLabel: 'FOCUS // LIVE',
