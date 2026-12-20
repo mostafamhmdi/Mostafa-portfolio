@@ -1,0 +1,20 @@
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "avalai": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "AvalAI",
+      "options": {
+        "baseURL": "https://api.avalai.ir/v1",
+        "apiKey": "aa-agYXe6QlDzEFqFbERgk3bLgWRRrcs8kJjxuN24RFPY6GeCUy"
+      },
+      "models": {
+        "deepseek-v4.1-flash": {
+          "name": "DeepSeek V4.1 Flash (AvalAI)"
+        }
+      }
+    }
+  }
+}
+

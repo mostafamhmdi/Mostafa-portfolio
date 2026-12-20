@@ -1,0 +1,32 @@
+---
+import { defaultLang } from '../i18n/config';
+
+const defaultPath = `/${defaultLang}/`;
+---
+<!doctype html>
+<html lang={defaultLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redirecting…</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://mostafamohammadi.ir/en/" />
+    <meta http-equiv="refresh" content={`0;url=${defaultPath}`} />
+    <script is:inline>
+      (() => {
+        let target = '/en/';
+        try {
+          if (localStorage.getItem('lang') === 'fa') {
+            target = '/fa/';
+          }
+        } catch {
+          // Storage unavailable; keep the default English route.
+        }
+        window.location.replace(target);
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Redirecting to <a href={defaultPath}>{defaultPath}</a>…</p>
+  </body>
+</html>
