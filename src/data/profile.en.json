@@ -3,9 +3,9 @@
   "role": "AI Engineer | NLP & Data Science",
   "credential": "M.Sc. AI Engineering",
   "bio": [
-    "Over the past three years, I’ve worked across the full machine learning lifecycle—from data engineering and representation learning to model optimization and production deployment. My core expertise sits at the intersection of Natural Language Processing, Audio and Speech AI, and applied machine learning across analytics, forecasting, and recommendation systems.\n",
-    "My background in Computer Engineering and graduate studies in Artificial Intelligence keep me grounded in fundamentals, while hands-on industry work keeps me pragmatic. I’m less interested in hype and more focused on clean architectures, honest evaluation, and solving hard problems with the simplest approach that actually works.\n",
-    "Alongside building systems, I genuinely enjoy teaching and strengthening the tech community—designing AI curricula, crafting real-world data science challenges, and mentoring practitioners. Explaining complex ideas clearly is one of the sharpest ways I know to test my own understanding."
+    "My career started at the fundamentals: working with raw, messy data, statistical modeling, and solving practical problems ranging from operational optimization to time-series forecasting. That grounding taught me to understand the problem and the data before reaching for complex architectures. Over time, my work naturally expanded beyond standalone modeling into end-to-end AI engineering—owning everything from data pipelines and dataset curation to model training, rigorous evaluation, and deployment.",
+    "Today, my core expertise spans Natural Language Processing, Speech and Audio AI, and deep learning. With a background in Computer Engineering and graduate studies in Artificial Intelligence, I prefer understanding systems from the inside out rather than treating models as black boxes. Whether building semantic search, recommendation engines, or audio-language systems, I focus on solutions that are scientifically sound and hold up under real-world load.",
+    "Teaching and community work have also been a steady part of my path—from designing technical curricula and crafting competition-grade ML problems to mentoring practitioners. Explaining hard concepts clearly and designing sharp problems matter to me just as much as writing clean code; both come from actually understanding the craft."
   ],
   "kpis": [
     {
