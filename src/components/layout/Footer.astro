@@ -1,5 +1,5 @@
 ---
-import { contacts } from '../../data/profile';
+import profile, { contacts } from '../../data/profile';
 import { ui } from '../../i18n/ui';
 import type { Lang } from '../../i18n/config';
 
@@ -47,24 +47,8 @@ const year = 2026;
   <div class="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
     <div class="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
       <div class="max-w-sm">
-        <a href={homeHref} class="inline-flex items-center gap-2.5 rounded-xl">
-          <span
-            aria-hidden="true"
-            class="grid h-9 w-9 place-items-center rounded-[10px] border border-border-subtle bg-bg-surface"
-          >
-            <svg viewBox="0 0 28 28" class="h-9 w-9" fill="none">
-              <path
-                d="M6 15h3.2l2.1-6.2 3.9 12 2.3-8.4 1.6 4.2h0.9"
-                class="stroke-accent-primary"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"></path>
-              <circle cx="22" cy="16.6" r="1.5" class="fill-accent-metric"></circle>
-            </svg>
-          </span>
-          <span class="text-[15px] font-semibold tracking-[-0.01em] text-text-primary">
-            Mostafa Mohammadi
-          </span>
+        <a href={homeHref} aria-label={profile.name[lang]} class="inline-flex items-center rounded-xl">
+          <img src="/media/logo.png" alt="" width="32" height="32" class="h-8 w-auto" />
         </a>
 
         <p class="mt-4 text-[13px] leading-relaxed text-text-secondary">{f.tagline}</p>
@@ -130,9 +114,9 @@ const year = 2026;
       </div>
     </div>
 
-    <div class="mt-9 flex flex-col gap-3 border-t border-border-subtle pt-6 text-[11.5px] text-text-secondary/80 sm:flex-row sm:items-center sm:justify-between">
-      <p>© {year} Mostafa Mohammadi</p>
-      <p class="font-mono rtl:font-sans">{f.colophon}</p>
+    <div class="mt-9 flex flex-col items-center justify-center gap-1.5 border-t border-border-subtle pt-6 text-center text-[11.5px] text-text-secondary/80">
+      <p class="text-center">© {year} {profile.name[lang]}</p>
+      {f.colophon && <p class="text-center font-mono rtl:font-sans">{f.colophon}</p>}
     </div>
   </div>
 </footer>

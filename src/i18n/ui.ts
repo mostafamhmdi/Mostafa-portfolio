@@ -100,6 +100,7 @@ export const ui = {
       pitch:
         'Building real-world intelligent systems—bridging data science and machine learning with NLP and audio AI.',
       ctaWork: 'Explore Work',
+      ctaContact: 'Get in Touch',
       ctaCv: 'Download CV',
       kpisLabel: 'Impact metrics',
       stage: {
@@ -477,6 +478,7 @@ export const ui = {
       pitch:
         'طراحی و ساخت سیستم‌های هوشمند برای دنیای واقعی؛ از تحلیل داده و یادگیری ماشین تا پردازش زبان و صوت.',
       ctaWork: 'مشاهده پروژه‌ها',
+      ctaContact: 'راه‌های ارتباطی',
       ctaCv: 'دانلود رزومه',
       kpisLabel: 'شاخص‌های اثرگذار',
       stage: {

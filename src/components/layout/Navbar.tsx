@@ -28,32 +28,6 @@ function normalizePathname(value: string): string {
   return withSlash.replace(/\/{2,}/g, '/');
 }
 
-function SignalMark() {
-  return (
-    <span className="relative grid h-8 w-8 shrink-0 place-items-center">
-      <svg viewBox="0 0 28 28" className="h-8 w-8" fill="none" aria-hidden="true">
-        <rect
-          x="1"
-          y="1"
-          width="26"
-          height="26"
-          rx="8"
-          className="fill-bg-surface/70 stroke-border-strong"
-          strokeWidth="1"
-        />
-        <path
-          d="M6 15h3.2l2.1-6.2 3.9 12 2.3-8.4 1.6 4.2h0.9"
-          className="stroke-accent-primary"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="22" cy="16.6" r="1.5" className="fill-accent-metric" />
-      </svg>
-    </span>
-  );
-}
-
 export default function Navbar({
   lang,
   dir,
@@ -221,20 +195,13 @@ export default function Navbar({
                 : 'border-border-subtle bg-bg-primary/65 shadow-[0_10px_34px_-26px_rgba(2,6,23,0.55)]'
             }`}
           >
-            {/* Start: signal mark + localized brand + pulsing status dot */}
+            {/* Start: unified brand mark */}
             <a
               href={homeHref}
-              aria-label={`${brandName} — ${copy.nav.home}`}
-              className="group flex min-w-0 items-center gap-2.5 rounded-xl px-1 py-1.5 lg:justify-self-start"
+              aria-label={brandName}
+              className="group inline-flex shrink-0 items-center rounded-xl px-1 py-1 lg:justify-self-start"
             >
-              <SignalMark />
-              <span className="max-w-[6.25rem] truncate text-[14px] font-semibold tracking-[-0.01em] text-text-primary min-[420px]:max-w-[10rem] sm:max-w-none sm:text-[15px]">
-                {brandName}
-              </span>
-              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-primary opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-primary shadow-[0_0_10px_var(--accent-primary)]" />
-              </span>
+              <img src="/media/logo.png" alt="" width={32} height={32} className="h-8 w-auto" />
             </a>
 
             {/* Center: localized section links + blog archive */}
@@ -354,11 +321,22 @@ export default function Navbar({
                 >
                   <div className="flex items-center justify-between gap-3 border-b border-border-subtle px-5 py-4">
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <SignalMark />
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-medium text-text-secondary">{copy.nav.menuTitle}</p>
-                        <p className="truncate text-sm font-semibold text-text-primary">{brandName}</p>
-                      </div>
+                      <a
+                        href={homeHref}
+                        aria-label={brandName}
+                        className="inline-flex shrink-0 items-center rounded-xl"
+                      >
+                        <img
+                          src="/media/logo.png"
+                          alt=""
+                          width={32}
+                          height={32}
+                          className="h-8 w-auto"
+                        />
+                      </a>
+                      <p className="truncate text-[11px] font-medium text-text-secondary">
+                        {copy.nav.menuTitle}
+                      </p>
                     </div>
                     <button
                       ref={closeButtonRef}
