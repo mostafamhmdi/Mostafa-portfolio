@@ -116,9 +116,10 @@
         "Transformers",
         "bge-m3",
         "Hugging Face",
-        "LLM Verification",
+        "LLMs",
         "NER",
-        "Clustering"
+        "Clustering",
+        "Semantic Search"
       ]
     },
     {
