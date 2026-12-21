@@ -201,11 +201,18 @@ export default function Navbar({
               aria-label={brandName}
               className="group inline-flex shrink-0 items-center rounded-xl px-1 py-1 lg:justify-self-start"
             >
-              <img src="/media/logo.png" alt="" width={32} height={32} className="h-8 w-auto" />
+              <img
+                src="/media/logo.png"
+                alt=""
+                className="h-9 w-auto shrink-0 object-contain transition-transform duration-200 hover:scale-[1.03] sm:h-10"
+              />
             </a>
 
-            {/* Center: localized section links + blog archive */}
-            <nav aria-label={copy.nav.primaryLabel} className="hidden items-center gap-0.5 lg:flex">
+            {/* Center-start: localized section links + blog archive */}
+            <nav
+              aria-label={copy.nav.primaryLabel}
+              className="hidden items-center gap-0.5 lg:flex lg:justify-self-center"
+            >
               {navLinks.map((link) => {
                 const isActive = link.active;
                 return (
@@ -329,9 +336,7 @@ export default function Navbar({
                         <img
                           src="/media/logo.png"
                           alt=""
-                          width={32}
-                          height={32}
-                          className="h-8 w-auto"
+                          className="h-9 w-auto shrink-0 object-contain transition-transform duration-200 hover:scale-[1.03] sm:h-10"
                         />
                       </a>
                       <p className="truncate text-[11px] font-medium text-text-secondary">
