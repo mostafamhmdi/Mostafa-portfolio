@@ -118,13 +118,13 @@ export const ui = {
       },
       stack: {
         eyebrow: 'Engineering Stack',
-        title: 'Four layers. One production stack.',
-        lead: 'Each layer reflects shipped work, from Persian NLP pipelines and audio-language research to the engineering that carries models into production.',
+        title: 'Four Layers. From Algorithms to Real-World Systems.',
+        lead: 'Every layer reflects hands-on engineering—spanning NLP, audio AI, applied machine learning, and the infrastructure that keeps models dependable in production.',
       },
       experience: {
         eyebrow: 'Experience',
-        title: 'Building AI systems with measurable impact.',
-        lead: 'From national-scale event detection to AI curriculum design and quantitative forecasting, every role shipped something concrete.',
+        title: 'From Applied Analytics to Production AI.',
+        lead: 'Every role added a layer—from early data modeling and process automation to quantitative forecasting, AI education, and production NLP systems.',
       },
       projects: {
         eyebrow: 'Selected Projects',
@@ -135,9 +135,9 @@ export const ui = {
         empty: 'No projects published yet.',
       },
       education: {
-        eyebrow: 'Education & Leadership',
-        title: 'An academic foundation with a research edge.',
-        lead: 'Graduate research in audio-language models at KNTU, a computer engineering foundation at Quchan, and a year of scientific association leadership.',
+        eyebrow: 'Education',
+        title: 'Academic Background.',
+        lead: 'Formal training in computer engineering and graduate studies in artificial intelligence.',
       },
       writing: {
         eyebrow: 'Writing & Datasets',
@@ -495,13 +495,13 @@ export const ui = {
       },
       stack: {
         eyebrow: 'پشته مهندسی',
-        title: 'چهار لایه، یک پشته تولیدی.',
-        lead: 'هر لایه بازتاب کار واقعی است؛ از خطوط لوله پردازش زبان فارسی و پژوهش مدل‌های صوتی-زبانی تا مهندسی‌ای که مدل‌ها را به تولید می‌رساند.',
+        title: 'چهار لایه تخصص؛ از الگوریتم تا سیستم واقعی.',
+        lead: 'هر لایه حاصل کار روی مسائل واقعی است؛ از یادگیری ماشین، پردازش زبان فارسی و هوش مصنوعی صوت گرفته تا زیرساختی که این مدل‌ها را در عمل پایدار نگه می‌دارد.',
       },
       experience: {
         eyebrow: 'تجربه حرفه‌ای',
-        title: 'ساخت سیستم‌های هوش مصنوعی با اثر قابل اندازه‌گیری.',
-        lead: 'از تشخیص رویداد در مقیاس ملی تا طراحی برنامه درسی هوش مصنوعی و پیش‌بینی کمی؛ هر نقش خروجی مشخصی داشته است.',
+        title: 'از تحلیل داده تا مهندسی سیستم‌های عملیاتی.',
+        lead: 'هر تجربه کاری لایه‌ای به مهارت‌های من اضافه کرده؛ از مدل‌سازی و بهینه‌سازی فرآیندها تا پیش‌بینی بازارهای مالی، طراحی دوره‌های تخصصی و معماری سیستم‌های NLP در مقیاس واقعی.',
       },
       projects: {
         eyebrow: 'پروژه‌های منتخب',
@@ -512,9 +512,9 @@ export const ui = {
         empty: 'هنوز پروژه‌ای منتشر نشده است.',
       },
       education: {
-        eyebrow: 'تحصیلات و رهبری',
-        title: 'پایه دانشگاهی با نگاه پژوهشی.',
-        lead: 'پژوهش کارشناسی ارشد در مدل‌های صوتی-زبانی در خواجه نصیر، پایه مهندسی کامپیوتر در قوچان و یک سال رهبری انجمن علمی.',
+        eyebrow: 'تحصیلات',
+        title: 'سوابق تحصیلی',
+        lead: 'تحصیلات دانشگاهی من در مهندسی کامپیوتر و هوش مصنوعی.',
       },
       writing: {
         eyebrow: 'نوشته‌ها و مجموعه‌داده‌ها',
