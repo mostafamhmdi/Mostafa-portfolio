@@ -37,8 +37,8 @@
     {
       "id": "nlp-llms",
       "index": "01",
-      "title": "NLP & LLMs",
-      "description": "Retrieval, extraction, and fine-tuned language models built for Persian text at production scale.",
+      "title": "NLP, LLMs & Retrieval Systems",
+      "description": "Building text understanding, semantic search, and information extraction systems—with deep expertise in Persian NLP and LLM fine-tuning.",
       "tools": [
         "Persian NLP",
         "RAG Pipelines",
@@ -46,8 +46,8 @@
         "Fine-Tuning",
         "Information Extraction",
         "Semantic Search",
-        "Sentence Embeddings (bge-m3)",
-        "NER",
+        "Sentence Embeddings",
+        "NER & Info Extraction",
         "Text Classification"
       ]
     },
