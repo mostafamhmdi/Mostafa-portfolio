@@ -156,11 +156,11 @@
       "period": "03/2025 – 05/2025",
       "isCurrent": false,
       "location": "Mashhad, Iran",
-      "summary": "Researched and implemented deep learning forecasting models for Forex time series aligned with algorithmic trading entry and exit points.",
-      "metricBadge": "Custom loss · Forex forecasting",
+      "summary": "Researched and built deep learning forecasting models for Forex markets, bridging quantitative finance literature with live algorithmic trading constraints.",
+      "metricBadge": "Quant Finance · Time-Series DL",
       "highlights": [
-        "Developed custom loss functions for deep learning Forex time-series forecasting aligned with algorithmic trading entry and exit points.",
-        "Implemented state-of-the-art quantitative finance research papers in experimental forecasting pipelines."
+        "Engineered custom loss functions for deep time-series models to directly align training objectives with algorithmic entry and exit strategies.",
+        "Translated state-of-the-art quantitative finance papers into testable forecasting pipelines to improve model robustness."
       ],
       "stack": [
         "Python",
