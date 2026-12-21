@@ -95,10 +95,10 @@ export const ui = {
       },
     },
     hero: {
-      eyebrow: 'M.Sc. Audio AI @ KNTU · Production NLP',
-      role: 'AI Engineer — NLP, Audio & Multimodal Systems',
+      eyebrow: 'Open to collaborations . Iran',
+      role: 'AI Engineer & Data Scientist',
       pitch:
-        'I build production Persian NLP systems that process 400K+ messages a day and research audio-language models at KNTU.',
+        'Building real-world intelligent systems—bridging data science and machine learning with NLP and audio AI.',
       ctaWork: 'Explore Work',
       ctaCv: 'Download CV',
       kpisLabel: 'Impact metrics',
@@ -149,8 +149,8 @@ export const ui = {
       },
       contact: {
         eyebrow: 'Contact',
-        title: "Let's build something rigorous.",
-        lead: 'Open to AI research and engineering collaborations. Email is the fastest way to reach me, or pick a direct channel below.',
+        title: "Got a hard problem? Let’s talk.",
+        lead: 'For AI projects, research collaborations, or just a good technical chat—email is the most formal way to reach me, though I’m always around on LinkedIn and Telegram too.',
       },
     },
     about: {
@@ -189,7 +189,7 @@ export const ui = {
     },
     contact: {
       emailTitle: 'Email',
-      emailHint: 'One click to copy, or open your mail client directly.',
+      emailHint: 'Click to copy or open your mail app—I usually reply fast.',
       copy: 'Copy address',
       copied: 'Copied',
       copiedToast: 'Copied!',
@@ -214,7 +214,7 @@ export const ui = {
         },
         telegram: {
           title: 'Telegram',
-          subtitle: 'Direct message',
+          subtitle: 'Best for quick, casual chats',
           handle: 't.me/Mostafa_mhammadi',
         },
         phone: {
@@ -361,7 +361,7 @@ export const ui = {
       },
     },
     footer: {
-      tagline: 'AI Engineer — Persian NLP, Audio & Multimodal Systems',
+      tagline: 'Turning messy data into systems that actually work.',
       links: {
         home: 'Home',
         about: 'About',
@@ -374,7 +374,7 @@ export const ui = {
         contact: 'Contact',
       },
       backToTop: 'Back to top',
-      colophon: 'Built with Astro 5 · Tailwind CSS v4 · Static by design',
+      colophon: '',
       location: 'Tehran / Mashhad, Iran',
     },
   },
@@ -472,10 +472,10 @@ export const ui = {
       },
     },
     hero: {
-      eyebrow: 'کارشناسی ارشد هوش مصنوعی صوتی در خواجه نصیر · پردازش زبان طبیعی تولیدی',
-      role: 'مهندس هوش مصنوعی — پردازش زبان طبیعی، صدا و سیستم‌های چندوجهی',
+      eyebrow: 'آماده همکاری . ایران',
+      role: 'مهندس هوش مصنوعی و دانشمند داده',
       pitch:
-        'سیستم‌های پردازش زبان طبیعی فارسی را در مقیاس بیش از ۴۰۰ هزار پیام روزانه به تولید می‌رسانم و در خواجه نصیر روی مدل‌های صوتی-زبانی پژوهش می‌کنم.',
+        'طراحی و ساخت سیستم‌های هوشمند برای دنیای واقعی؛ از تحلیل داده و یادگیری ماشین تا پردازش زبان و صوت.',
       ctaWork: 'مشاهده پروژه‌ها',
       ctaCv: 'دانلود رزومه',
       kpisLabel: 'شاخص‌های اثرگذار',
@@ -526,8 +526,8 @@ export const ui = {
       },
       contact: {
         eyebrow: 'تماس',
-        title: 'بیایید چیزی دقیق و اصولی بسازیم.',
-        lead: 'آماده همکاری در پژوهش و مهندسی هوش مصنوعی هستم. سریع‌ترین راه، ایمیل است؛ یا از میان راه‌های ارتباط مستقیم زیر انتخاب کنید.',
+        title: 'مسئله‌ای هست که مدل بخواهد؟ پیام بده.',
+        lead: 'برای همکاری در پروژه‌های هوش مصنوعی، پژوهش، یا حتی یک گپ فنی درست‌وحسابی؛ ایمیل رسمی‌ترین راه است، اما در لینکدین و تلگرام هم همیشه در خدمتم.',
       },
     },
     about: {
@@ -566,7 +566,7 @@ export const ui = {
     },
     contact: {
       emailTitle: 'ایمیل',
-      emailHint: 'با یک کلیک کپی کنید یا مستقیم ایمیل‌ساز خود را باز کنید.',
+      emailHint: 'با یک کلیک کپی کن یا مستقیم ایمیل بفرست؛ معمولا سریع جواب می‌دهم.',
       copy: 'کپی نشانی',
       copied: 'کپی شد',
       copiedToast: 'کپی شد!',
@@ -591,7 +591,7 @@ export const ui = {
         },
         telegram: {
           title: 'تلگرام',
-          subtitle: 'پیام مستقیم',
+          subtitle: 'برای پیام‌های سریع و بی‌تکلف',
           handle: 't.me/Mostafa_mhammadi',
         },
         phone: {
@@ -738,7 +738,7 @@ export const ui = {
       },
     },
     footer: {
-      tagline: 'مهندس هوش مصنوعی — پردازش زبان طبیعی فارسی، صدا و سیستم‌های چندوجهی',
+      tagline: 'تبدیل داده‌های شلوغ به سیستم‌هایی که واقعا کار می‌کنند.',
       links: {
         home: 'خانه',
         about: 'درباره من',
@@ -751,7 +751,7 @@ export const ui = {
         contact: 'تماس',
       },
       backToTop: 'بازگشت به بالا',
-      colophon: 'ساخته‌شده با Astro 5 · Tailwind CSS v4 · خروجی کاملاً ایستا',
+      colophon: '',
       location: 'تهران / مشهد، ایران',
     },
   },
