@@ -131,19 +131,21 @@
       "period": "11/2024 – 10/2026",
       "isCurrent": false,
       "location": "Tehran, Iran",
-      "summary": "Designed AI college curricula, national competition problems, and hands-on data analysis bootcamps.",
-      "metricBadge": "2 AI Colleges",
+      "summary": "Designed intensive AI curricula, authored national ML competition challenges, and supported bootcamp learners through mentoring and instruction.",
+      "metricBadge": "AI Curricula · Contests & Teaching",
       "highlights": [
-        "Designed curriculum and capstone projects for the \"Image Processing\" and \"Recommender Systems\" AI Colleges.",
-        "Designed national AI competition problems and their accompanying datasets.",
-        "Mentored learners through hands-on Data Analysis bootcamps."
+        "Spearheaded curriculum design, hands-on modules, and capstone projects for the Image Processing and Recommender Systems AI Colleges.",
+        "Designed real-world datasets and practical ML problems for national AI competitions.",
+        "Mentored participants and taught selected modules in Data Analysis bootcamps, guiding learners through end-to-end analytical projects."
       ],
       "stack": [
         "Python",
+        "Machine Learning",
         "Image Processing",
         "Recommender Systems",
         "Curriculum Design",
-        "Data Analysis"
+        "Data Analysis",
+        "Mentoring & Teaching"
       ]
     },
     {
