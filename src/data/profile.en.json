@@ -102,24 +102,25 @@
       "index": "01",
       "role": "AI Engineer (R&D)",
       "company": "IranDoc",
-      "period": "12/2025 – Present",
-      "isCurrent": true,
+      "period": "12/2025 – 10/2026",
+      "isCurrent": false,
       "location": "Tehran, Iran",
-      "summary": "Sole AI developer for a national Persian social-event detection platform, turning noisy daily streams into verified event intelligence.",
+      "summary": "AI developer owning the end-to-end architecture and delivery of a three-phase Persian social media intelligence system, from R&D to production.",
       "metricBadge": "400K+ msgs/day · 80% precision",
       "highlights": [
-        "Designed a dual-arm event detection pipeline combining same-day clustering, NER/date extraction, and LLM verification across 400K+ messages per day at 80% precision.",
-        "Fine-tuned a Persian bge-m3 sentence-embedding model and published it on Hugging Face.",
-        "Built an X and Telegram bot-detection pipeline to separate automated accounts from genuine event signals."
+        "Cross-Platform Semantic Similarity: Fine-tuned bge-m3 for Persian to match and retrieve semantically related messages across different platforms.",
+        "Event Detection & Prediction System: Designed a parallel, complementary dual-arm architecture to identify reported events both ahead of occurrence (prediction) and as they unfold (detection).",
+        "Telegram & X Bot Detection: Built a detection pipeline to identify automated accounts and separate bot activity from genuine user streams."
       ],
       "stack": [
         "Python",
         "Transformers",
         "bge-m3",
         "Hugging Face",
-        "LLM Verification",
+        "LLMs",
         "NER",
-        "Clustering"
+        "Clustering",
+        "Semantic Search"
       ]
     },
     {
@@ -130,19 +131,21 @@
       "period": "11/2024 – 10/2026",
       "isCurrent": false,
       "location": "Tehran, Iran",
-      "summary": "Designed AI college curricula, national competition problems, and hands-on data analysis bootcamps.",
-      "metricBadge": "2 AI Colleges",
+      "summary": "Designed intensive AI curricula, authored national ML competition challenges, and supported bootcamp learners through mentoring and instruction.",
+      "metricBadge": "AI Curricula · Contests & Teaching",
       "highlights": [
-        "Designed curriculum and capstone projects for the \"Image Processing\" and \"Recommender Systems\" AI Colleges.",
-        "Designed national AI competition problems and their accompanying datasets.",
-        "Mentored learners through hands-on Data Analysis bootcamps."
+        "Spearheaded curriculum design, hands-on modules, and capstone projects for the Image Processing and Recommender Systems AI Colleges.",
+        "Designed real-world datasets and practical ML problems for national AI competitions.",
+        "Mentored participants and taught selected modules in Data Analysis bootcamps, guiding learners through end-to-end analytical projects."
       ],
       "stack": [
         "Python",
+        "Machine Learning",
         "Image Processing",
         "Recommender Systems",
         "Curriculum Design",
-        "Data Analysis"
+        "Data Analysis",
+        "Mentoring & Teaching"
       ]
     },
     {
@@ -153,11 +156,11 @@
       "period": "03/2025 – 05/2025",
       "isCurrent": false,
       "location": "Mashhad, Iran",
-      "summary": "Researched and implemented deep learning forecasting models for Forex time series aligned with algorithmic trading entry and exit points.",
-      "metricBadge": "Custom loss · Forex forecasting",
+      "summary": "Researched and built deep learning forecasting models for Forex markets, bridging quantitative finance literature with live algorithmic trading constraints.",
+      "metricBadge": "Quant Finance · Time-Series DL",
       "highlights": [
-        "Developed custom loss functions for deep learning Forex time-series forecasting aligned with algorithmic trading entry and exit points.",
-        "Implemented state-of-the-art quantitative finance research papers in experimental forecasting pipelines."
+        "Engineered custom loss functions for deep time-series models to directly align training objectives with algorithmic entry and exit strategies.",
+        "Translated state-of-the-art quantitative finance papers into testable forecasting pipelines to improve model robustness."
       ],
       "stack": [
         "Python",
@@ -175,18 +178,18 @@
       "period": "07/2022 – 08/2023",
       "isCurrent": false,
       "location": "Mashhad, Iran",
-      "summary": "Applied clustering, classification, and exploratory analysis to public-health and procurement problems while designing project-based Python courses.",
-      "metricBadge": "Health & procurement ML",
+      "summary": "Applied exploratory analytics and classical machine learning to real-world healthcare and enterprise optimization problems.",
+      "metricBadge": "Applied ML & Process Automation",
       "highlights": [
-        "Modeled COVID-19 vaccine effectiveness using clustering and classification techniques.",
-        "Automated the Astan Quds Razavi procurement workflow through exploratory data analysis and machine learning.",
-        "Designed project-based Python curricula for practical data science training."
+        "Modeled COVID-19 vaccine effectiveness using clustering and classification on patient demographic and clinical datasets.",
+        "Automated procurement workflows for Astan Quds Razavi through extensive EDA and ML-driven process optimization.",
+        "Created a project-based introductory Python course complete with hands-on exercises and automated assessments."
       ],
       "stack": [
         "Python",
         "Scikit-learn",
-        "Clustering",
-        "Classification",
+        "Machine Learning",
+        "Process Optimization",
         "EDA"
       ]
     }
@@ -196,7 +199,7 @@
       "id": "msc-kntu",
       "index": "01",
       "kind": "degree",
-      "degree": "M.Sc. in Artificial Intelligence (Audio Engineering)",
+      "degree": "M.Sc. in Artificial Intelligence",
       "institution": "K. N. Toosi University of Technology",
       "period": "09/2025 – Present",
       "isCurrent": true,
