@@ -54,14 +54,15 @@
     {
       "id": "audio-multimodal",
       "index": "02",
-      "title": "Audio & Multimodal AI",
-      "description": "Speech recognition, speech synthesis, and audio-visual models bridging language and sound.",
+      "title": "Audio, Speech & Multimodal AI",
+      "description": "Engineering speech recognition, voice synthesis, and audio enhancement alongside multimodal models that unify audio, text, and vision.",
       "tools": [
         "Speech Processing",
         "ASR",
         "TTS",
         "Wav2Lip & wav2vec2",
-        "Audio-Visual Modeling"
+        "Audio-Visual Modeling",
+        "Image Processing"
       ]
     },
     {
