@@ -204,7 +204,7 @@
       "period": "09/2025 – Present",
       "isCurrent": true,
       "location": "Tehran, Iran",
-      "description": "Focused on multimodal foundation models that bridge language and audio representation."
+      "description": "Graduate studies in Artificial Intelligence with an emphasis on audio and speech processing."
     },
     {
       "id": "bsc-quchan",
@@ -215,18 +215,7 @@
       "period": "09/2020 – 01/2025",
       "isCurrent": false,
       "location": "Quchan, Iran",
-      "description": "Undergraduate foundation in computer engineering, algorithms, and applied machine learning."
-    },
-    {
-      "id": "ce-association-secretary",
-      "index": "03",
-      "kind": "leadership",
-      "degree": "Secretary, Scientific Association of Computer Engineering",
-      "institution": "Quchan University of Technology",
-      "period": "05/2023 – 05/2024",
-      "isCurrent": false,
-      "location": "Quchan, Iran",
-      "description": "Organized technical workshops, academic events, seminars, and student-faculty initiatives."
+      "description": "Core coursework in software engineering, algorithms, and data structures, alongside early hands-on machine learning projects."
     }
   ],
   "contacts": {
