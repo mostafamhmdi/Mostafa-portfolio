@@ -37,8 +37,8 @@
     {
       "id": "nlp-llms",
       "index": "01",
-      "title": "NLP & LLMs",
-      "description": "Retrieval, extraction, and fine-tuned language models built for Persian text at production scale.",
+      "title": "NLP, LLMs & Retrieval Systems",
+      "description": "Building text understanding, semantic search, and information extraction systems—with deep expertise in Persian NLP and LLM fine-tuning.",
       "tools": [
         "Persian NLP",
         "RAG Pipelines",
@@ -46,52 +46,53 @@
         "Fine-Tuning",
         "Information Extraction",
         "Semantic Search",
-        "Sentence Embeddings (bge-m3)",
-        "NER",
+        "Sentence Embeddings",
+        "NER & Info Extraction",
         "Text Classification"
       ]
     },
     {
       "id": "audio-multimodal",
       "index": "02",
-      "title": "Audio & Multimodal AI",
-      "description": "Speech recognition, speech synthesis, and audio-visual models bridging language and sound.",
+      "title": "Audio, Speech & Multimodal AI",
+      "description": "Engineering speech recognition, voice synthesis, and audio enhancement alongside multimodal models that unify audio, text, and vision.",
       "tools": [
         "Speech Processing",
         "ASR",
         "TTS",
         "Wav2Lip & wav2vec2",
-        "Audio-Visual Modeling"
+        "Audio-Visual Modeling",
+        "Image Processing"
       ]
     },
     {
       "id": "ml-deep-learning",
       "index": "03",
       "title": "ML & Deep Learning",
-      "description": "Deep learning systems, custom objectives, and classical ML for forecasting and structured data.",
+      "description": "Modeling structured and time-series data, building recommender engines, and optimizing deep architectures around real-world objectives.",
       "tools": [
         "PyTorch",
         "TensorFlow",
-        "Hugging Face (Transformers, Datasets)",
+        "Hugging Face",
         "Scikit-learn",
         "Time-Series Forecasting",
-        "Custom Loss Functions",
-        "Feature Engineering"
+        "Custom Loss & Evaluation",
+        "Data Analysis",
+        "Recommender Systems"
       ]
     },
     {
       "id": "data-mlops",
       "index": "04",
       "title": "Data, MLOps & Engineering",
-      "description": "Reliable data pipelines and deployment tooling that carry models from notebook to production.",
+      "description": "Building scalable data pipelines, serving models through production APIs, and engineering reliable infrastructure for real-world AI workloads.",
       "tools": [
         "Python",
         "SQL",
         "Docker",
         "FastAPI",
-        "Git",
-        "Linux",
-        "Large-Scale Web Scraping"
+        "Git & Linux",
+        "Large-Scale Crawling & ETL"
       ]
     }
   ],
