@@ -178,12 +178,12 @@
       "period": "07/2022 – 08/2023",
       "isCurrent": false,
       "location": "Mashhad, Iran",
-      "summary": "Applied clustering, classification, and exploratory analysis to public-health and procurement problems while designing project-based Python courses.",
-      "metricBadge": "Health & procurement ML",
+      "summary": "Applied exploratory analytics and classical machine learning to real-world healthcare and enterprise optimization problems.",
+      "metricBadge": "Applied ML & Process Automation",
       "highlights": [
-        "Modeled COVID-19 vaccine effectiveness using clustering and classification techniques.",
-        "Automated the Astan Quds Razavi procurement workflow through exploratory data analysis and machine learning.",
-        "Designed project-based Python curricula for practical data science training."
+        "Modeled COVID-19 vaccine effectiveness using clustering and classification on patient demographic and clinical datasets.",
+        "Automated procurement workflows for Astan Quds Razavi through extensive EDA and ML-driven process optimization.",
+        "Created a project-based introductory Python course complete with hands-on exercises and automated assessments."
       ],
       "stack": [
         "Python",
