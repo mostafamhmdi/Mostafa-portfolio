@@ -69,15 +69,16 @@
       "id": "ml-deep-learning",
       "index": "03",
       "title": "ML & Deep Learning",
-      "description": "Deep learning systems, custom objectives, and classical ML for forecasting and structured data.",
+      "description": "Modeling structured and time-series data, building recommender engines, and optimizing deep architectures around real-world objectives.",
       "tools": [
         "PyTorch",
         "TensorFlow",
-        "Hugging Face (Transformers, Datasets)",
+        "Hugging Face",
         "Scikit-learn",
         "Time-Series Forecasting",
-        "Custom Loss Functions",
-        "Feature Engineering"
+        "Custom Loss & Evaluation",
+        "Data Analysis",
+        "Recommender Systems"
       ]
     },
     {
