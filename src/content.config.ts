@@ -31,6 +31,41 @@ const demoAudioSchema = z.object({
   caption: z.string().optional(),
 });
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isBlankValue = (value: unknown): boolean =>
+  value === undefined ||
+  value === null ||
+  (typeof value === 'string' && value.trim() === '') ||
+  (Array.isArray(value) && value.length === 0);
+
+const isEmptyGroup = (value: Record<string, unknown>): boolean =>
+  Object.keys(value).length === 0 || Object.values(value).every(isBlankValue);
+
+/** Normalize CMS-empty optional object groups (null, undefined, {}, or blank-only fields) to undefined. */
+function optionalObject<T extends z.ZodTypeAny>(schema: T) {
+  return z.preprocess((value) => {
+    if (value === null || value === undefined) return undefined;
+    if (!isRecord(value)) return value;
+    return isEmptyGroup(value) ? undefined : value;
+  }, schema.optional());
+}
+
+/** Like optionalObject, but also drops media groups whose src is missing, null, or blank. */
+function optionalMediaObject<T extends z.ZodTypeAny>(schema: T) {
+  return z.preprocess((value) => {
+    if (value === null || value === undefined) return undefined;
+    if (!isRecord(value)) return value;
+    if (isEmptyGroup(value)) return undefined;
+    const src = value.src;
+    if (src === undefined || src === null || (typeof src === 'string' && src.trim() === '')) {
+      return undefined;
+    }
+    return value;
+  }, schema.optional());
+}
+
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
@@ -49,8 +84,8 @@ const projects = defineCollection({
     huggingfaceUrl: z.string().optional(),
     liveUrl: z.string().optional(),
     coverImage: z.string().optional(),
-    demoVideo: demoVideoSchema.optional(),
-    demoAudio: demoAudioSchema.optional(),
+    demoVideo: optionalMediaObject(demoVideoSchema),
+    demoAudio: optionalMediaObject(demoAudioSchema),
     gallery: z.array(galleryItemSchema).default([]),
     architectureSteps: z.array(architectureStepSchema).default([]),
   }),
@@ -81,11 +116,11 @@ const blogBaseSchema = z.object({
   readingTime: z.string(),
   draft: z.boolean().default(false),
   coverImage: z.string().optional(),
-  demoVideo: demoVideoSchema.optional(),
-  demoAudio: demoAudioSchema.optional(),
+  demoVideo: optionalMediaObject(demoVideoSchema),
+  demoAudio: optionalMediaObject(demoAudioSchema),
   postType: z.enum(['article', 'dataset']).default('article'),
   seoKeywords: z.array(z.string()).default([]),
-  dataset: datasetSchema.optional(),
+  dataset: optionalObject(datasetSchema),
 });
 
 const blog = defineCollection({
