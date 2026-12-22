@@ -1,54 +1,81 @@
 ---
-lang: "en"
-slugKey: "dual-arm-event-detection"
-title: "Dual-Arm Persian Social Event Detection"
-tagline: "Turning 400K+ daily Persian social messages into verified event intelligence."
-summary: "A production event-detection pipeline built at IranDoc that combines same-day clustering, NER and date extraction, and LLM verification to surface emerging Persian social events with 80% precision."
-category: "nlp"
+lang: en
+slugKey: dual-arm-event-recognition
+title: Dual-Arm Persian Event Detection & Prediction
+tagline: >-
+  Surfacing reported events before they happen and as they unfold across 400K+
+  daily Persian social messages.
+summary: >-
+  An end-to-end Persian NLP pipeline built at IranDoc using two parallel,
+  complementary arms—same-day clustering for emerging events and NER/date
+  extraction for upcoming events—paired with LLM verification to reach 80%
+  precision at 400K+ messages/day.
+category: nlp
 year: "2025"
 featured: true
 order: 1
 metrics:
-  - label: "Daily message volume"
-    value: "400K+"
-  - label: "Precision"
-    value: "80%"
-  - label: "Detection arms"
-    value: "Clustering + NER + LLM"
+  - label: Daily Throughput
+    value: 400K+
+  - label: Precision
+    value: 80%
+  - label: Architecture
+    value: 2 Parallel Arms
+  - label: Coverage
+    value: Detection + Prediction
 stack:
-  - "Python"
-  - "bge-m3"
-  - "Transformers"
-  - "Hugging Face"
-  - "NER"
-  - "Clustering"
-  - "LLM Verification"
+  - Python
+  - bge-m3
+  - Sentence-Transformers
+  - Hugging Face
+  - NER
+  - Clustering
+  - LLM Verification
+  - NER & Temporal Extraction
+repoUrl: https://github.com/mostafamhmdi/event-recognition
+huggingfaceUrl: https://huggingface.co/mostafamhmdi/bge-persian
+demoVideo: {}
+demoAudio: {}
+gallery: []
 architectureSteps:
-  - step: "Same-day clustering"
-    detail: "Group near-duplicate and topically related Persian social messages published within the same day window."
-  - step: "NER and date extraction"
-    detail: "Extract people, organizations, locations, and temporal references to anchor each candidate event."
-  - step: "LLM verification"
-    detail: "Use a language model as a verifier to accept or reject candidate events and produce structured event summaries."
+  - step: Ingestion & Persian Normalization
+    detail: >-
+      Clean, normalize, and filter noisy, informal Persian social media streams
+      to handle spelling variants, emojis, and near-duplicate posts before
+      modeling.
+  - step: Semantic Embedding
+    detail: >-
+      Encode incoming messages into dense vector representations using a Persian
+      fine-tuned bge-m3 model so topically related reports map closely across
+      different wording.
+  - step: Arm 1 — Ongoing Event Detection (Same-Day Clustering)
+    detail: >-
+      Group same-day messages into coherent clusters to surface unexpected and
+      breaking events as they unfold, collapsing redundant reports into single
+      candidates.
+  - step: Arm 2 — Future Event Prediction (NER & Temporal Extraction)
+    detail: >-
+      Extract named entities (people, organizations, locations) alongside
+      explicit and relative date expressions to catch announcements of upcoming
+      events ahead of time.
+  - step: LLM Verification & Structuring
+    detail: >-
+      Pass candidate clusters from both arms through an LLM verifier to reject
+      noise and rumors, validate event coherence, and output clean, structured
+      event summaries.
 ---
+**Problem** Persian social platforms generate hundreds of thousands of short, noisy, and rapidly shifting posts every day. Monitoring teams face two distinct challenges at once: catching unexpected events on the same day they break, and spotting upcoming events mentioned in advance—without drowning in duplicate reports, slang, or rumors. The goal was to build a reliable production pipeline capable of handling 400K+ daily messages with high precision.
 
-## Problem
+**Architecture &amp; Approach**
 
-Persian social platforms produce hundreds of thousands of short, noisy, and rapidly evolving messages every day. Media monitoring teams need to spot emerging events on the same day they happen, not days later, while avoiding duplicate posts, rumors, and automated amplification. At IranDoc, the challenge was to build a production pipeline that could process more than 400,000 messages per day and deliver event candidates with high precision across informal Persian text.
+Rather than forcing a single heuristic to handle every kind of event, the system uses a parallel dual-arm design where both paths feed into a unified verification layer:
 
-## Architecture & Approach
+- **Detection Arm (As Events Unfold):** Incoming messages are normalized, embedded with a Persian fine-tuned `bge-m3` model, and clustered within a daily window so multiple reports about an emerging incident merge into one event candidate.
+- **Prediction Arm (Ahead of Occurrence):** Named Entity Recognition and temporal/date extraction pull out key actors, locations, and future time references from announcements, grouping them into structured upcoming-event candidates before they happen.
+- **LLM Verification Layer:** Because clustering and entity extraction naturally favor recall, an LLM verifier evaluates candidate clusters from both arms—filtering out non-events, spam, and incoherent noise while generating concise, structured event summaries.
 
-The system uses a dual-arm design that pairs statistical grouping with linguistic verification:
+**Challenges &amp; Results**
 
-1. **Clustering arm:** same-day messages are normalized, embedded, and clustered so that multiple reports about the same event collapse into a single candidate.
-2. **Language arm:** named entity recognition and date extraction pull out the people, places, organizations, and time references that define an event.
-3. **LLM verification:** candidate clusters are passed to an LLM verifier that checks coherence, rejects noise, and produces a clear structured summary.
-
-A Persian fine-tuned `bge-m3` sentence-embedding model supports semantic grouping, and an X and Telegram bot-detection pipeline filters automated accounts before their messages can distort event signals. The fine-tuned embedding model was released on Hugging Face as part of the open-source work around the project.
-
-## Challenges & Results
-
-- **Informal Persian at scale:** messages mix Persian, English tokens, emojis, misspellings, and platform-specific slang. Normalization and a Persian-tuned embedding model were essential for reliable clustering.
-- **Precision over raw recall:** an LLM verification stage sits between clustered candidates and the final event feed, which keeps noisy and duplicate items out of downstream reports.
-- **Operational throughput:** the pipeline handles 400K+ messages per day and reaches 80% precision in production.
-- **Bot noise:** separate detection pipelines for X and Telegram reduce the influence of coordinated automated accounts on event detection.
+- **Informal Persian at scale:** Social posts mix colloquial Persian, typos, emojis, and platform-specific jargon. Dedicated text normalization and Persian-adapted embeddings were essential for stable clustering.
+- **Precision over raw recall:** Introducing an explicit LLM verification gate between candidate generation and final output kept noisy and duplicate clusters out of downstream feeds, achieving **80% precision** in production.
+- **Operational scale:** The pipeline processes **400K+ messages per day** reliably, covering both real-time detection and forward-looking event tracking within a single coherent workflow.
