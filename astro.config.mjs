@@ -14,7 +14,7 @@ const mathPlugins = {
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://mostafa-mohammadi.mohammadimostafa858.workers.dev/',
+  site: 'https://mostafa-mohammadi.ir/',
   output: 'static',
   integrations: [
     react(),
